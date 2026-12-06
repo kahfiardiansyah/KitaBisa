@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kitabisa – Transparansi Dana (Web)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#10A8E5;--blue-d:#0B75A0;--blue-50:#E8F7FD;--blue-100:#C8ECFA;--amt:#00AEEF;
+  --green:#15803D;--green-500:#16A34A;--green-50:#E8F7EE;
+  --amber:#B45309;--amber-500:#F59E0B;--amber-50:#FEF5E6;
+  --red:#C62828;--red-50:#FDECEC;
+  --ink:#2E2E2E;--muted:#6A6A6A;--line:#EBEBEB;--bg:#F7F7F7;--card:#FFFFFF;
+  --r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Rubik',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:linear-gradient(160deg,#E2F4FC 0%,#F4F9FC 55%,#E5F4FB 100%);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+img{display:block;max-width:100%}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+
+/* ---------- toolbar (desktop only) ---------- */
+.toolbar{display:none!important;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;max-width:1400px;margin:0 auto}
+.toolbar .tb-brand{font-weight:700;color:var(--blue);font-size:20px;letter-spacing:-.3px}
+.toolbar .tb-brand span{color:var(--muted);font-weight:500;font-size:14px;margin-left:8px}
+.tb-actions{display:flex;gap:8px;flex-wrap:wrap}
+.tb-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink)}
+.tb-btn.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.tb-btn svg.i{width:16px;height:16px}
+
+/* ---------- phone frame ---------- */
+.stage{display:flex;justify-content:center;padding:8px 16px 40px}
+.phone{width:390px;height:844px;background:var(--bg);border-radius:46px;box-shadow:0 30px 80px -20px rgba(16,168,229,.35),0 0 0 10px #fff,0 0 0 11px #D6E6EE;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.statusbar{height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 28px 0 32px;font-weight:700;font-size:15px;background:transparent}
+.statusbar .sb-r{display:flex;gap:6px;align-items:center}
+.statusbar .sb-r i{display:block;height:11px;width:22px;border:1.6px solid var(--ink);border-radius:3px;position:relative}
+.statusbar .sb-r i:after{content:"";position:absolute;inset:1.5px 4px 1.5px 1.5px;background:var(--ink);border-radius:1px}
+.statusbar .sig{display:flex;gap:2px;align-items:flex-end}
+.statusbar .sig b{display:block;width:3px;background:var(--ink);border-radius:1px}
+.screen{flex:1;display:flex;flex-direction:column;min-height:0}
+.appbar{height:52px;flex-shrink:0;display:flex;align-items:center;gap:8px;padding:0 12px}
+.appbar .ab-title{flex:1;font-weight:700;font-size:17px;text-align:center}
+.appbar .ab-title.brand{font-weight:700;color:var(--blue);font-size:22px;letter-spacing:-.6px;text-transform:lowercase}
+.appbar .ab-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;position:relative}
+.appbar .ab-btn:active{background:var(--blue-50)}
+.appbar .ab-sp{width:40px}
+.dot{position:absolute;top:5px;right:4px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#E53935;color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;border:2px solid var(--bg)}
+.content{flex:1;overflow-y:auto;padding:4px 16px 24px;scrollbar-width:none}
+.content::-webkit-scrollbar{display:none}
+.bottomnav{flex-shrink:0;display:flex;background:#fff;border-top:1px solid var(--line);padding:8px 8px 22px}
+.bottomnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted);padding:4px 0;position:relative}
+.bottomnav button.on{color:var(--blue)}
+.bottomnav .dot{top:-2px;right:calc(50% - 22px);border-color:#fff}
+
+/* ---------- common ui ---------- */
+.card{background:var(--card);border-radius:var(--r);border:1px solid var(--line);box-shadow:0 2px 8px 0 rgba(153,153,153,.2)}
+.pad{padding:14px}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}.mt20{margin-top:20px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.grow{flex:1;min-width:0}
+.h1{font-size:22px;font-weight:800;letter-spacing:-.4px;line-height:1.2}
+.h2{font-size:17px;font-weight:700;letter-spacing:-.2px}
+.h3{font-size:15px;font-weight:700}
+.sm{font-size:12.5px;color:var(--muted)}
+.xs{font-size:11.5px;color:var(--muted)}
+.b{font-weight:700}
+.muted{color:var(--muted)}
+.blue{color:var(--blue)}
+.sec-title{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px}
+.link{color:var(--blue);font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:4px}
+.link svg.i{width:16px;height:16px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:24px;font-weight:700;font-size:15.5px;width:100%}
+.btn svg.i{width:20px;height:20px}
+.btn-primary{background:var(--blue);color:#fff;box-shadow:0 6px 14px -8px rgba(16,168,229,.8)}
+.btn-primary:active{transform:translateY(1px)}
+.btn-primary.disabled{background:#BFE3F2;box-shadow:none}
+.btn-soft{background:var(--blue-50);color:var(--blue-d);border:1px solid var(--blue-100)}
+.btn-outline{border:1.5px solid var(--blue);color:var(--blue);background:#fff}
+.btn-danger-outline{border:1.5px solid #E2A2A2;color:var(--red);background:#fff}
+.btn-row{display:flex;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.pill svg.i{width:13px;height:13px;stroke-width:2.6}
+.pill.ok{background:var(--green-50);color:var(--green)}
+.pill.wait{background:var(--amber-50);color:var(--amber)}
+.pill.rev{background:var(--red-50);color:var(--red)}
+.pill.plan{background:var(--blue-50);color:var(--blue-d)}
+.pill.cair{background:#EEF0FF;color:#4338CA}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.ico{width:44px;height:44px;border-radius:12px;background:var(--blue-50);color:var(--blue);display:grid;place-items:center;flex-shrink:0}
+.ico svg.i{width:22px;height:22px}
+.ico.g{background:var(--green-50);color:var(--green-500)}
+.ico.a{background:var(--amber-50);color:var(--amber)}
+.ico.r{background:var(--red-50);color:var(--red)}
+.ico.p{background:#EEF0FF;color:#4F46E5}
+.bar{height:6px;border-radius:6px;background:#E8E8E8;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:9px;background:var(--blue)}
+.note{display:flex;gap:12px;padding:14px;border-radius:14px;background:var(--blue-50);font-size:13px;line-height:1.5;color:#22324A}
+.note svg.i{color:var(--blue);margin-top:1px}
+.note.g{background:var(--green-50)}.note.g svg.i{color:var(--green-500)}
+.note.a{background:var(--amber-50)}.note.a svg.i{color:var(--amber)}
+.note.r{background:var(--red-50)}.note.r svg.i{color:var(--red)}
+.note b{display:block;font-size:14px;margin-bottom:2px;color:var(--ink)}
+.kv{display:grid;grid-template-columns:118px 1fr;gap:10px 12px;font-size:13.5px;line-height:1.45}
+.kv dt{color:var(--muted)}
+.kv dd{font-weight:500}
+.divider{height:1px;background:var(--line);margin:12px 0}
+.list-item{display:flex;align-items:center;gap:12px;padding:12px;text-align:left;width:100%}
+.list-item+.list-item{border-top:1px solid var(--line)}
+.li-t{font-weight:700;font-size:14px;line-height:1.3}
+.li-amt{font-weight:600;color:var(--amt);font-size:14px;text-align:right;white-space:nowrap}
+.chev{color:#93A3B8}
+.tabs{display:flex;background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:10px;font-size:12.5px;font-weight:600;color:var(--muted);position:relative}
+.tabs button svg.i{width:19px;height:19px}
+.tabs button.on{background:var(--blue-50);color:var(--blue-d)}
+.tabs .cnt{position:absolute;top:2px;right:8px;background:#E53935;color:#fff;font-size:10px;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+.banner{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;background:linear-gradient(120deg,#fff 0%,#E8F7FD 100%);border:1px solid var(--blue-100)}
+.banner .bn-ico{width:48px;height:48px;border-radius:14px;background:var(--blue);color:#fff;display:grid;place-items:center;flex-shrink:0;box-shadow:0 8px 16px -8px rgba(16,168,229,.8)}
+.banner .bn-ico svg.i{width:26px;height:26px}
+.thumb{width:76px;height:64px;border-radius:12px;object-fit:cover;background:#E3ECF7;flex-shrink:0}
+.thumbs{display:flex;gap:8px}
+.thumbs .t{position:relative;flex:1;aspect-ratio:1/0.82;border-radius:12px;overflow:hidden;background:#E3ECF7;border:2px solid transparent}
+.thumbs .t.on{border-color:var(--blue)}
+.thumbs .t img{width:100%;height:100%;object-fit:cover}
+.thumbs .t .rm{position:absolute;top:5px;right:5px;width:24px;height:24px;border-radius:12px;background:rgba(255,255,255,.95);display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.thumbs .t .rm svg.i{width:14px;height:14px;stroke-width:2.6}
+
+/* form */
+.field{margin-top:14px}
+.field label.lb{display:block;font-weight:600;font-size:13.5px;margin-bottom:6px}
+.field label.lb em{color:#E53935;font-style:normal}
+.inp{width:100%;height:48px;border:1.5px solid #D5DFEB;border-radius:12px;padding:0 14px;background:#fff;font-size:15px;outline:none}
+.inp:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(16,168,229,.12)}
+textarea.inp{height:92px;padding:12px 14px;resize:none;line-height:1.45}
+.inp.ocr{border-color:#7CC29A;background:#F4FBF6}
+.inp.err{border-color:#E57373}
+.sel-wrap{position:relative}
+.sel-wrap select{appearance:none;-webkit-appearance:none}
+.sel-wrap svg.i{position:absolute;right:14px;top:14px;pointer-events:none;color:var(--muted)}
+.drop{display:flex;align-items:center;gap:12px;padding:16px;border:1.8px dashed #A9C7EA;border-radius:14px;background:#F7FAFE;cursor:pointer}
+.drop input{display:none}
+.drop .ico{background:#fff;border:1px solid var(--blue-100)}
+.ocr-box{border-radius:14px;border:1px solid #CFE3F8;background:linear-gradient(120deg,#F3F9FF,#fff);padding:14px}
+.ocr-res{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;margin-top:10px}
+.ocr-res span{color:var(--muted)}
+.ocr-res b{font-weight:700}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45;padding:8px 0;cursor:pointer;text-align:left;width:100%}
+.check .cb{width:22px;height:22px;border-radius:7px;border:2px solid #B7C6D8;display:grid;place-items:center;flex-shrink:0;background:#fff;margin-top:-1px}
+.check .cb svg.i{width:14px;height:14px;stroke-width:3.2;color:#fff;opacity:0}
+.check.on .cb{background:var(--green-500);border-color:var(--green-500)}
+.check.on .cb svg.i{opacity:1}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(16,168,229,.25);border-top-color:var(--blue);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* timeline */
+.tl{position:relative;padding-left:30px}
+.tl:before{content:"";position:absolute;left:11px;top:22px;bottom:22px;width:2px;background:#CFE0F4}
+.tl-item{position:relative;margin-bottom:10px}
+.tl-dot{position:absolute;left:-30px;top:18px;width:24px;height:24px;border-radius:12px;display:grid;place-items:center;background:var(--blue);color:#fff;border:3px solid var(--bg)}
+.tl-dot svg.i{width:13px;height:13px;stroke-width:3}
+.tl-dot.hollow{background:#fff;border:2.5px solid #9DB4CF}
+.tl-dot.wait{background:var(--amber-500)}
+.tl-dot.rev{background:#E57373}
+.tl-dot.cair{background:#6366F1}
+
+/* flow */
+.flow{display:flex;align-items:stretch;gap:6px}
+.flow .fs{flex:1;background:#F5F9FE;border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
+.flow .fs .xs{font-weight:600}
+.flow .fs b{display:block;font-size:13.5px;margin-top:3px}
+.flow .arr{display:grid;place-items:center;color:#9DB4CF}
+.flow .arr svg.i{width:16px;height:16px}
+.stack{display:flex;height:14px;border-radius:8px;overflow:hidden;background:#E3ECF7}
+.stack i{display:block;height:100%}
+.legend{display:grid;grid-template-columns:1fr auto;gap:7px 10px;font-size:12.5px;margin-top:12px}
+.legend span{display:flex;align-items:center;gap:8px;color:#33445C}
+.legend span:before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
+.legend b{text-align:right}
+.cbar{margin-top:12px}
+.cbar .row{font-size:12.5px;margin-bottom:5px}
+
+/* hero */
+.hero{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:16/9;background:#CFE0F4}
+.hero img{width:100%;height:100%;object-fit:cover}
+.hero .tag{position:absolute;left:12px;top:12px;background:rgba(15,27,45,.7);color:#fff;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px}
+.hero .cnt{position:absolute;right:12px;bottom:12px;background:rgba(15,27,45,.7);color:#fff;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+.verif{display:inline-flex;align-items:center;gap:4px;background:var(--blue-50);color:var(--blue-d);font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:7px}
+.verif svg.i{width:13px;height:13px;stroke-width:3}
+.subtabs{display:flex;border-bottom:1px solid var(--line);margin-top:18px}
+.subtabs button{flex:1;padding:10px 0;font-size:14px;font-weight:600;color:var(--muted);border-bottom:2.5px solid transparent;margin-bottom:-1px}
+.subtabs button.on{color:var(--blue);border-color:var(--blue)}
+
+/* proof viewer */
+.viewer{position:relative;border-radius:16px;overflow:hidden;background:#DCE6F2;aspect-ratio:4/3}
+.viewer img{width:100%;height:100%;object-fit:cover}
+.viewer .vbtn{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:18px;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.viewer .vbtn.l{left:10px}.viewer .vbtn.r{right:10px}
+.viewer .vfull{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:10px;background:rgba(15,27,45,.65);color:#fff;display:grid;place-items:center}
+.viewer .vfull svg.i{width:17px;height:17px}
+.viewer .vcnt{position:absolute;left:10px;bottom:10px;background:rgba(15,27,45,.7);color:#fff;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+
+/* login */
+.login{padding:12px 20px 24px}
+.logo{font-weight:700;font-size:36px;color:var(--blue);letter-spacing:-1px;text-transform:lowercase;text-align:center;margin-top:18px}
+.role{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;border:1.5px solid var(--line);background:#fff;text-align:left;width:100%;margin-top:10px}
+.role.on{border-color:var(--blue);background:#F4F9FF;box-shadow:0 0 0 3px rgba(16,168,229,.1)}
+.role .radio{width:22px;height:22px;border-radius:11px;border:2px solid #B7C6D8;display:grid;place-items:center;flex-shrink:0}
+.role.on .radio{border-color:var(--blue)}
+.role.on .radio:after{content:"";width:11px;height:11px;border-radius:6px;background:var(--blue)}
+
+/* sheet & toast */
+.overlay{position:absolute;inset:0;background:rgba(15,27,45,.45);display:flex;align-items:flex-end;z-index:20;animation:fi .2s}
+.sheet{background:#fff;width:100%;border-radius:24px 24px 0 0;padding:10px 18px 28px;max-height:88%;overflow-y:auto;animation:su .25s ease-out}
+.sheet .grab{width:40px;height:5px;border-radius:3px;background:#D5DFEB;margin:0 auto 14px}
+.overlay.dark{background:rgba(5,10,20,.92);align-items:center;justify-content:center;flex-direction:column}
+.overlay.dark img{width:100%;max-height:70%;object-fit:contain}
+.overlay.dark .closev{position:absolute;top:56px;right:16px;width:40px;height:40px;border-radius:20px;background:rgba(255,255,255,.15);color:#fff;display:grid;place-items:center}
+@keyframes fi{from{opacity:0}}
+@keyframes su{from{transform:translateY(40px);opacity:.4}}
+.toast{position:absolute;left:16px;right:16px;bottom:96px;background:#13233A;color:#fff;padding:13px 16px;border-radius:14px;font-size:13.5px;font-weight:500;display:flex;gap:10px;align-items:center;z-index:30;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);animation:su .25s}
+.toast svg.i{color:#5EE29A}
+.empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:13.5px}
+.empty .ico{margin:0 auto 10px;width:56px;height:56px;border-radius:18px}
+
+/* status steps */
+.steps{display:flex;flex-direction:column;gap:0}
+.step{display:flex;gap:12px;position:relative;padding-bottom:16px}
+.step:not(:last-child):after{content:"";position:absolute;left:11px;top:26px;bottom:2px;width:2px;background:#D5E3F3}
+.step .sd{width:24px;height:24px;border-radius:12px;display:grid;place-items:center;background:#D5E3F3;color:#fff;flex-shrink:0}
+.step .sd svg.i{width:13px;height:13px;stroke-width:3}
+.step.done .sd{background:var(--green-500)}
+.step.now .sd{background:var(--amber-500)}
+.step.bad .sd{background:#E57373}
+.step .st{font-weight:700;font-size:13.5px}
+
+/* beranda ala kitabisa */
+.xs svg.i{width:12px;height:12px;vertical-align:-2px}
+.homebar{display:flex;align-items:center;gap:10px;padding:6px 16px 10px;flex-shrink:0}
+.homebar .ab-btn{position:relative;display:grid;place-items:center;background:#fff;border:1px solid #E3E3E3;border-radius:19px;width:38px;height:38px;flex-shrink:0}
+.homebar .dot{top:-4px;right:-4px}
+.search{flex:1;display:flex;align-items:center;justify-content:space-between;height:38px;border-radius:19px;background:#fff;border:1px solid #E3E3E3;padding:0 14px;font-size:12px;color:#8A8A8A}
+.search svg.i{width:17px;height:17px;color:#4A4A4A}
+.promo{position:relative;border-radius:12px;overflow:hidden;background:linear-gradient(120deg,#10A8E5,#0B8FCB);color:#fff;padding:16px 16px 16px;min-height:132px}
+.promo .pt{font-size:17px;font-weight:700;line-height:1.3;max-width:200px}
+.promo .ps{font-size:12px;opacity:.92;margin-top:6px;max-width:205px;line-height:1.45}
+.promo .pb{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--blue-d);font-weight:600;font-size:12.5px;padding:7px 14px;border-radius:16px;margin-top:12px}
+.promo .pi{position:absolute;right:-6px;bottom:-8px;width:130px;height:130px;opacity:.95}
+.dots{display:flex;gap:5px;justify-content:center;margin-top:8px}
+.dots i{width:6px;height:6px;border-radius:3px;background:#D5D5D5}.dots i.on{width:16px;background:var(--blue)}
+.menu-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 6px;margin-top:12px}
+.menu-grid button{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;color:#3A3A3A;line-height:1.25;text-align:center}
+.menu-grid .mi{width:48px;height:48px;border-radius:24px;background:#E8F7FD;color:var(--blue);display:grid;place-items:center;position:relative}
+.menu-grid .mi svg.i{width:22px;height:22px}
+.menu-grid .mi .new{position:absolute;top:-5px;right:-10px;background:#E53935;color:#fff;font-size:8.5px;font-weight:700;padding:2px 5px;border-radius:6px}
+.hsec{display:flex;align-items:center;justify-content:space-between;margin:22px 0 10px}
+.hsec h3{font-size:16px;font-weight:600;color:#4A4A4A}
+.hscroll{display:flex;gap:12px;overflow-x:auto;margin:0 -16px;padding:2px 16px 8px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.ccard{flex:0 0 220px;background:#fff;border-radius:8px;box-shadow:0 2px 8px 0 rgba(153,153,153,.2);overflow:hidden;text-align:left;display:block}
+.ccard .cimg{position:relative;height:120px;background:#ddd}
+.ccard .cimg img{width:100%;height:100%;object-fit:cover}
+.ccard .cday{position:absolute;right:8px;top:8px;background:#fff;color:#0B75A0;font-size:10px;font-weight:600;padding:3px 7px;border-radius:6px}
+.ccard .ctr{position:absolute;left:8px;bottom:8px;display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.95);color:#15803D;font-size:10px;font-weight:700;padding:3px 7px;border-radius:6px}
+.ccard .ctr svg.i{width:12px;height:12px;stroke-width:3}
+.ccard .cb{padding:10px 12px 12px}
+.ccard .corg{font-size:10px;color:#6A6A6A;display:flex;align-items:center;gap:4px}
+.ccard .corg svg.i{width:12px;height:12px;color:var(--blue);stroke-width:3}
+.ccard .ctt{font-size:12.5px;font-weight:600;color:#3A3A3A;line-height:1.35;margin-top:4px;min-height:34px}
+.ccard .camt{font-size:10px;color:#3A3A3A;margin-top:8px}
+.ccard .camt b{color:var(--amt);font-size:12px;font-weight:600;margin-left:4px}
+.ccard .bar{margin-top:6px;height:4px}
+.lcard{display:flex;gap:12px;background:#fff;border-radius:8px;box-shadow:0 2px 8px 0 rgba(153,153,153,.2);padding:10px;text-align:left;width:100%;margin-bottom:10px}
+.lcard img{width:120px;height:86px;border-radius:6px;object-fit:cover;flex-shrink:0}
+.donut-wrap{display:flex;align-items:center;gap:16px}
+.donut{position:relative;width:132px;height:132px;flex-shrink:0}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut .dc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.donut .dc b{font-size:24px;font-weight:700;color:var(--blue-d)}
+.donut .dc span{font-size:10.5px;color:var(--muted);line-height:1.25;max-width:80px}
+.dleg{display:flex;flex-direction:column;gap:9px;font-size:12px;flex:1}
+.dleg div{display:flex;flex-direction:column}
+.dleg span{display:flex;align-items:center;gap:7px;color:#4A4A4A}
+.dleg span:before{content:"";width:9px;height:9px;border-radius:3px;background:var(--c);flex-shrink:0}
+.dleg b{font-size:13px;margin-left:16px}
+.donated{display:flex;align-items:center;gap:8px;background:#E8F7FD;border:1px solid #C8ECFA;color:#0B75A0;font-size:12.5px;font-weight:500;padding:9px 12px;border-radius:10px;margin-top:10px}
+.donated svg.i{width:16px;height:16px}
+.vstat{display:flex;gap:8px;margin-top:12px}
+.vstat div{flex:1;background:#fff;border-radius:10px;box-shadow:0 2px 8px 0 rgba(153,153,153,.2);padding:10px;text-align:center}
+.vstat b{display:block;font-size:20px}
+.vstat span{font-size:11px;color:var(--muted)}
+
+/* gallery (figma) mode */
+.gallery{display:none;padding:8px 24px 60px;max-width:1800px;margin:0 auto}
+body.gal .gallery{display:block}
+body.gal .stage{display:none}
+.g-group{margin-top:28px}
+.g-group h2{font-size:20px;font-weight:800;margin-bottom:4px}
+.g-group p{color:var(--muted);font-size:14px;margin-bottom:16px}
+.g-grid{display:flex;flex-wrap:wrap;gap:36px 28px}
+.g-item .g-label{font-weight:700;font-size:14px;margin:0 0 12px 4px;display:flex;gap:8px;align-items:center}
+.g-item .g-label i{font-style:normal;background:var(--blue);color:#fff;width:24px;height:24px;border-radius:12px;display:grid;place-items:center;font-size:12px}
+.gallery .phone{height:auto;min-height:844px;box-shadow:0 0 0 1px #D9E4F2,0 20px 50px -24px rgba(16,168,229,.35);border-radius:36px;pointer-events:none}
+.gallery .content{overflow:visible}
+
+@media (max-width:520px){
+  .toolbar{display:none}
+  .stage{padding:0}
+  .phone{width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none}
+  .statusbar{display:none}
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+  <div class="tb-brand">Kitabisa<span>Versi Web · Kelompok 3</span></div>
+  <div class="tb-actions">
+    <button class="tb-btn on" id="tbProto" data-act="viewProto"></button>
+    <button class="tb-btn" id="tbGal" data-act="viewGallery"></button>
+    <button class="tb-btn" id="tbReset" data-act="resetDemo"></button>
+  </div>
+</div>
+<div class="stage"><div class="phone" id="phone"></div></div>
+<div class="gallery" id="gallery"></div>
+
+<script>
+/* ================= ICONS ================= */
+const P={
+ arrowLeft:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+ bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+ share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/>',
+ heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ x:'<path d="M18 6 6 18M6 6l12 12"/>',
+ chevR:'<path d="m9 18 6-6-6-6"/>',
+ chevL:'<path d="m15 18-6-6 6-6"/>',
+ chevD:'<path d="m6 9 6 6 6-6"/>',
+ inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+ clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+ chart:'<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',
+ doc:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8M10 9H8"/>',
+ basket:'<path d="m15 11-1 9M19 11l-4-7M2 11h20M3.5 11l1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4M4.5 15.5h15M5 11l4-7M9 11l1 9"/>',
+ truck:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+ box:'<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12M3.3 7l8.7 5 8.7-5"/>',
+ buoy:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="m4.93 4.93 4.24 4.24M14.83 9.17l4.24-4.24M14.83 14.83l4.24 4.24M9.17 14.83l-4.24 4.24"/>',
+ med:'<path d="M11 2a2 2 0 0 0-2 2v5H4a2 2 0 0 0-2 2v2c0 1.1.9 2 2 2h5v5c0 1.1.9 2 2 2h2a2 2 0 0 0 2-2v-5h5a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-5V4a2 2 0 0 0-2-2h-2z"/>',
+ upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+ image:'<rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
+ shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+ info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+ alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
+ wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+ coins:'<circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18M7 6h1v4M16.71 13.88l.7.71-2.82 2.82"/>',
+ user:'<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+ logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+ plus:'<path d="M5 12h14M12 5v14"/>',
+ send:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+ scan:'<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8h8M7 12h10M7 16h6"/>',
+ calendar:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+ store:'<path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/>',
+ home:'<path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+ grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+ phone:'<rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/>',
+ refresh:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>',
+ eyeOff:'<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61M2 2l20 20"/>',
+ max:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
+ arrowR:'<path d="M5 12h14M12 5l7 7-7 7"/>',
+ badge:'<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/>',
+ edit:'<path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+ search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+ book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+ droplet:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+ sparkle:'<path d="M9.94 14.06 4 20M14 4l1.5 3.5L19 9l-3.5 1.5L14 14l-1.5-3.5L9 9l3.5-1.5Z"/>'
+};
+const I=(n,cls='')=>`<svg class="i ${cls}" viewBox="0 0 24 24">${P[n]||''}</svg>`;
+
+/* ================= ILLUSTRATIONS (placeholder foto) ================= */
+const svgURI=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+function art(kind){
+  const W='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">';
+  const blur='<defs><filter id="b"><feGaussianBlur stdDeviation="6"/></filter><filter id="b2"><feGaussianBlur stdDeviation="2.2"/></filter></defs>';
+  if(kind==='hero') return svgURI(W+`<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9D3EE"/><stop offset="1" stop-color="#E6EEF5"/></linearGradient><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E8A6C"/><stop offset="1" stop-color="#6E6A50"/></linearGradient></defs><rect width="400" height="300" fill="url(#s)"/><circle cx="40" cy="110" r="50" fill="#5E8C5A"/><circle cx="360" cy="100" r="60" fill="#4F7D4C"/><rect x="60" y="120" width="110" height="80" fill="#EDE6DA"/><path d="M50 125 115 80l65 45Z" fill="#B5543C"/><rect x="80" y="145" width="22" height="22" fill="#6B88A6"/><rect x="128" y="145" width="22" height="22" fill="#6B88A6"/><rect x="215" y="130" width="120" height="75" fill="#DCD3C3"/><path d="M205 135 275 92l70 43Z" fill="#8F5A44"/><rect x="235" y="150" width="24" height="22" fill="#6B88A6"/><rect x="290" y="150" width="24" height="22" fill="#6B88A6"/><rect y="185" width="400" height="115" fill="url(#w)"/><path d="M0 190q25-8 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0" stroke="#A9A587" stroke-width="3" fill="none"/><path d="M110 240h190l-20 26H130Z" fill="#F08A24"/><circle cx="150" cy="215" r="11" fill="#2B2B2B"/><rect x="140" y="226" width="22" height="20" rx="5" fill="#E85B2A"/><circle cx="200" cy="212" r="11" fill="#E9B44C"/><rect x="189" y="223" width="24" height="22" rx="5" fill="#D84315"/><circle cx="252" cy="214" r="11" fill="#2B2B2B"/><rect x="241" y="225" width="22" height="21" rx="5" fill="#E85B2A"/></svg>`);
+  if(kind==='sembako') return svgURI(W+`<rect width="400" height="300" fill="#EEE7DC"/><rect y="200" width="400" height="100" fill="#D9CDBA"/><rect x="230" y="110" width="80" height="62" fill="#C99A62" stroke="#A97B47" stroke-width="2"/><rect x="310" y="110" width="80" height="62" fill="#C1915A" stroke="#A97B47" stroke-width="2"/><rect x="270" y="48" width="80" height="62" fill="#CFA36C" stroke="#A97B47" stroke-width="2"/><rect x="230" y="172" width="160" height="58" fill="#BE8C55" stroke="#A97B47" stroke-width="2"/><g><rect x="20" y="150" width="70" height="90" rx="10" fill="#F6F2E8" stroke="#D9D2C2"/><rect x="28" y="182" width="54" height="22" rx="4" fill="#3E7CB1"/><rect x="100" y="150" width="70" height="90" rx="10" fill="#F6F2E8" stroke="#D9D2C2"/><rect x="108" y="182" width="54" height="22" rx="4" fill="#3E7CB1"/><rect x="176" y="120" width="22" height="70" rx="6" fill="#F2C230"/><rect x="200" y="120" width="22" height="70" rx="6" fill="#F2C230"/><rect x="40" y="225" width="160" height="30" rx="6" fill="#E85B2A"/><rect x="40" y="225" width="160" height="10" rx="4" fill="#F4A261"/></g></svg>`);
+  if(kind.startsWith('struk')){
+    const d={struk:['TOKO SUMBER MAKMUR','01/12/2026','20.000.000'],struk2:['TOKO SUMBER MAKMUR','04/12/2026','25.000.000'],'struk-buram':['KOP. NELAYAN BAHARI','02/12/2026','8.000.000'],struk3:['APOTEK SEHAT SENTOSA','05/12/2026','15.750.000'],'struk-perahu':['KOP. NELAYAN BAHARI','02/12/2026','8.000.000'],'struk-s1':['TB MAJU BERSAMA','29/11/2026','18.000.000'],'struk-s2':['TOKO BUKU CERDAS','03/12/2026','4.500.000'],'struk-m1':['RS JANTUNG HARAPAN','01/12/2026','35.000.000'],'struk-l1':['CV SINAR LOGISTIK','22/11/2026','22.000.000'],'struk-l2':['PT ANGKUT CEPAT','26/11/2026','30.000.000']}[kind];
+    const f=kind==='struk-buram'?' filter="url(#b2)"':'';
+    return svgURI(W+blur+`<rect width="400" height="300" fill="#8A8F96"/><g transform="rotate(-3 200 150)"${f}><rect x="105" y="8" width="190" height="290" fill="#FBFBF7"/><text x="200" y="36" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle" fill="#222">STRUK PEMBELIAN</text><text x="200" y="54" font-family="monospace" font-size="10" text-anchor="middle" fill="#333">${d[0]}</text><text x="200" y="68" font-family="monospace" font-size="9" text-anchor="middle" fill="#555">${d[1]}</text><path d="M118 78h164" stroke="#999" stroke-dasharray="3 3"/>${[0,1,2,3,4,5].map(k=>`<rect x="120" y="${90+k*20}" width="${70+((k*37)%40)}" height="6" fill="#AAA"/><rect x="${240-((k*13)%15)}" y="${90+k*20}" width="${40+((k*13)%15)}" height="6" fill="#AAA"/>`).join('')}<path d="M118 214h164" stroke="#999" stroke-dasharray="3 3"/><text x="120" y="236" font-family="monospace" font-size="11" font-weight="bold" fill="#111">TOTAL</text><text x="280" y="236" font-family="monospace" font-size="11" font-weight="bold" text-anchor="end" fill="#111">Rp${d[2]}</text><text x="200" y="270" font-family="monospace" font-size="9" text-anchor="middle" fill="#666">TERIMA KASIH</text></g></svg>`);
+  }
+  if(kind==='serah') return svgURI(W+blur+`<rect width="400" height="300" fill="#DDE3EA"/><rect y="210" width="400" height="90" fill="#C9CFD6"/><rect x="240" y="30" width="150" height="60" rx="4" fill="#fff"/><text x="315" y="66" font-family="sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#1677E5">Posko Peduli</text><circle cx="120" cy="88" r="30" fill="#C99173" filter="url(#b)"/><path d="M70 300v-120q0-50 50-50t50 50v120Z" fill="#1E4E8C"/><circle cx="290" cy="98" r="28" fill="#B8836A" filter="url(#b)"/><path d="M240 300v-110q0-50 50-50t50 50v110Z" fill="#8B6FB0"/><path d="M250 150q40-30 80 0v20h-80Z" fill="#9C82C0"/><rect x="160" y="150" width="90" height="70" fill="#C99A62" stroke="#A97B47" stroke-width="2"/><rect x="175" y="170" width="60" height="18" rx="3" fill="#fff" opacity=".8"/><rect x="8" y="270" width="150" height="22" rx="11" fill="rgba(15,27,45,.7)"/><text x="83" y="285" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#fff">wajah disamarkan</text></svg>`);
+  if(kind==='truk') return svgURI(W+`<rect width="400" height="300" fill="#CFE0EE"/><rect y="200" width="400" height="100" fill="#8C8C84"/><path d="M0 250h400" stroke="#F2F2F2" stroke-width="5" stroke-dasharray="30 20"/><circle cx="60" cy="140" r="45" fill="#6E9B67"/><rect x="90" y="100" width="170" height="100" rx="6" fill="#F4F4F4" stroke="#B9C2CC" stroke-width="2"/><text x="175" y="155" font-family="sans-serif" font-size="15" font-weight="bold" text-anchor="middle" fill="#1677E5">BANTUAN</text><path d="M260 130h55l30 35v35h-85Z" fill="#1677E5"/><rect x="275" y="140" width="35" height="22" rx="3" fill="#BFE0FF"/><circle cx="140" cy="205" r="18" fill="#2B2B2B"/><circle cx="300" cy="205" r="18" fill="#2B2B2B"/><circle cx="140" cy="205" r="7" fill="#999"/><circle cx="300" cy="205" r="7" fill="#999"/></svg>`);
+  if(kind==='logistik') return svgURI(W+`<rect width="400" height="300" fill="#D7E4EE"/><rect y="190" width="400" height="110" fill="#BFB6A3"/><path d="M40 200 120 110l80 90Z" fill="#2F6FB0"/><path d="M120 110v90" stroke="#1E4E8C" stroke-width="3"/><path d="M200 200 280 120l80 80Z" fill="#E07A2E"/><path d="M280 120v80" stroke="#B35A18" stroke-width="3"/><rect x="60" y="215" width="70" height="45" fill="#3E7CB1"/><rect x="140" y="222" width="60" height="38" fill="#8FB3D9"/><rect x="230" y="215" width="80" height="45" fill="#C99A62"/><rect x="320" y="228" width="50" height="32" fill="#F2C230"/></svg>`);
+  if(kind==='obat') return svgURI(W+`<rect width="400" height="300" fill="#EAF2F8"/><rect y="200" width="400" height="100" fill="#D3DEE8"/><rect x="60" y="120" width="80" height="110" rx="10" fill="#fff" stroke="#C5D3E0"/><path d="M90 160h20M100 150v20" stroke="#E53935" stroke-width="6"/><rect x="160" y="140" width="60" height="90" rx="8" fill="#4DB6AC"/><rect x="240" y="100" width="110" height="130" rx="8" fill="#fff" stroke="#C5D3E0"/><rect x="255" y="120" width="80" height="14" rx="4" fill="#90CAF9"/><rect x="255" y="145" width="60" height="10" rx="4" fill="#CFD8DC"/><rect x="255" y="165" width="70" height="10" rx="4" fill="#CFD8DC"/></svg>`);
+  if(kind==='sekolah') return svgURI(W+`<rect width="400" height="300" fill="#CFE6F2"/><rect y="215" width="400" height="85" fill="#9C8F78"/><rect x="70" y="110" width="260" height="110" fill="#E9DDC8"/><path d="M55 115 200 55l145 60Z" fill="#B5543C"/><path d="M150 70 120 115h40Z" fill="#8a3e2b"/>${[0,1,2,3].map(k=>`<rect x="${92+k*58}" y="135" width="36" height="34" fill="#6B88A6"/>`).join('')}<path d="M250 110l30 50-40 20" stroke="#5a4a3a" stroke-width="4" fill="none"/><rect x="185" y="175" width="30" height="45" fill="#7A5A44"/></svg>`);
+  if(kind==='medis') return svgURI(W+`<rect width="400" height="300" fill="#EAF4F8"/><rect x="40" y="170" width="320" height="40" rx="8" fill="#fff" stroke="#C9D6DF"/><rect x="40" y="210" width="16" height="70" fill="#B0BEC5"/><rect x="344" y="210" width="16" height="70" fill="#B0BEC5"/><rect x="70" y="150" width="70" height="28" rx="12" fill="#fff" stroke="#C9D6DF"/><circle cx="200" cy="140" r="26" fill="#E0B49A"/><rect x="170" y="160" width="150" height="20" rx="10" fill="#9FD3E8"/><rect x="300" y="40" width="10" height="120" fill="#B0BEC5"/><rect x="285" y="40" width="40" height="50" rx="8" fill="#BBDEFB"/><path d="M60 60h30M75 45v30" stroke="#E53935" stroke-width="10"/></svg>`);
+  if(kind==='air') return svgURI(W+`<rect width="400" height="300" fill="#D6EEF8"/><rect y="200" width="400" height="100" fill="#B9A988"/><rect x="150" y="90" width="22" height="120" fill="#78909C"/><path d="M150 95h70v18h-50" fill="#90A4AE"/><path d="M212 118q0 26 0 52" stroke="#4FC3F7" stroke-width="10" stroke-linecap="round"/><rect x="180" y="175" width="70" height="55" rx="6" fill="#FFB74D"/><circle cx="110" cy="150" r="20" fill="#C99173"/><path d="M80 260v-70q0-30 30-30t30 30v70Z" fill="#26A69A"/><circle cx="300" cy="160" r="18" fill="#B8836A"/><path d="M275 260v-60q0-28 25-28t25 28v60Z" fill="#7E57C2"/></svg>`);
+  return svgURI(W+`<rect width="400" height="300" fill="#DCE6F2"/></svg>`);
+}
+const imgSrc=p=>p&&(p.startsWith('data:')||p.startsWith('/uploads/'))?p:art(p);
+
+/* ================= DATA ================= */
+let TODAY='2026-12-06';
+let CONFIG={ocrEnabled:false,model:''};let SERVER_OK=true;
+const CATS={
+  pangan:{label:'Kebutuhan Pangan',icon:'basket'},
+  distribusi:{label:'Distribusi Bantuan',icon:'truck'},
+  logistik:{label:'Logistik Darurat',icon:'box'},
+  evakuasi:{label:'Evakuasi & Transportasi',icon:'buoy'},
+  kesehatan:{label:'Kesehatan',icon:'med'},
+  material:{label:'Material & Pembangunan',icon:'home'},
+  pendidikan:{label:'Perlengkapan Pendidikan',icon:'book'},
+  sanitasi:{label:'Air Bersih & Sanitasi',icon:'droplet'}
+};
+const USERS={
+  donatur:{name:'Rina Putri',email:'rina.putri@email.com',label:'Pengguna',desc:'Melihat kampanye & memantau transparansi dana',icon:'user',home:'u_home'},
+  penggalang:{name:'Tim Relawan Peduli',email:'relawan.peduli@email.com',label:'Penggalang Dana',desc:'Melaporkan penggunaan dana & mengunggah bukti',icon:'users',home:'p_home'},
+  verifikator:{name:'Andi Pratama',email:'andi.verifikasi@kitabisa.com',label:'Tim Verifikasi',desc:'Memeriksa & memverifikasi laporan penggalang',icon:'shield',home:'v_list'}
+};
+const CAMPAIGNS=[
+  {id:'c1',title:'Bantu Korban Banjir di Kabupaten X',org:'Tim Relawan Peduli',img:'hero',tag:'Bencana Alam',target:200e6,collected:120e6,donors:1248,daysLeft:15,
+   story:'Banjir besar melanda beberapa wilayah di Kabupaten X akibat curah hujan tinggi. Ribuan warga terdampak dan membutuhkan bantuan mendesak, seperti makanan layak, pakaian, obat-obatan, dan tempat tinggal sementara.',
+   disb:[{id:'C1',date:'2026-11-20',amount:60e6,label:'Pencairan Tahap 1'},{id:'C2',date:'2026-11-30',amount:50e6,label:'Pencairan Tahap 2'}],
+   plan:{date:'2026-12-15',title:'Penyaluran sisa dana',desc:'Sisa dana disalurkan untuk perbaikan rumah warga.'},deadline:'2026-12-14'},
+  {id:'c2',title:'Bangun Kembali Sekolah Rusak di Desa Y',org:'Yayasan Pendidikan Nusantara',img:'sekolah',tag:'Pendidikan',target:100e6,collected:45e6,donors:512,daysLeft:30,
+   story:'Gedung SD di Desa Y rusak berat akibat angin kencang. Sebanyak 180 siswa kini belajar di tenda darurat. Dana digunakan untuk memperbaiki atap, dinding, dan melengkapi perlengkapan belajar.',
+   disb:[{id:'C1',date:'2026-11-25',amount:25e6,label:'Pencairan Tahap 1'}],plan:{date:'2026-12-20',title:'Pembelian meja & kursi kelas',desc:''}},
+  {id:'c3',title:'Bantu Adik Z Jalani Operasi Jantung',org:'Keluarga Adik Z',img:'medis',tag:'Kesehatan',target:150e6,collected:82.5e6,donors:903,daysLeft:21,
+   story:'Adik Z (4 tahun) didiagnosis kelainan jantung bawaan dan harus segera menjalani operasi. Dana digunakan untuk biaya pemeriksaan, operasi, dan perawatan pascaoperasi.',
+   disb:[{id:'C1',date:'2026-11-28',amount:40e6,label:'Pencairan Tahap 1'}],plan:{date:'2026-12-18',title:'Jadwal operasi',desc:''}},
+  {id:'c4',title:'Alirkan Air Bersih untuk Warga Pelosok',org:'Komunitas Air Bersih',img:'air',tag:'Lingkungan',target:60e6,collected:18.2e6,donors:230,daysLeft:44,
+   story:'Warga Dusun Z harus berjalan 2 km setiap hari untuk mendapatkan air bersih. Dana akan digunakan untuk pipa, tandon, dan pompa air.',disb:[],plan:null}
+];
+const MY_DONATIONS={c1:{amount:100000,date:'2026-11-28'},c2:{amount:50000,date:'2026-12-02'}};
+let CAMPAIGN=CAMPAIGNS[0];
+const campOf=id=>CAMPAIGNS.find(c=>c.id===id)||CAMPAIGNS[0];
+function setCamp(id){if(id)CAMPAIGN=campOf(id);return CAMPAIGN;}
+const campReports=()=>DB.reports.filter(r=>(r.campaign||'c1')===CAMPAIGN.id);
+function seed(){
+  return {
+    reports:[
+      {id:'L1',title:'Pembelian logistik & kebutuhan darurat',cat:'logistik',amount:22e6,date:'2026-11-22',store:'CV Sinar Logistik',desc:'Terpal, selimut, lampu darurat, dan perlengkapan dapur umum untuk 3 posko pengungsian.',proofs:['logistik','struk','serah'],ocr:22e6,status:'verified',submitted:'2026-11-23',processed:'2026-11-24',note:'Bukti valid, sesuai nominal, dan digunakan untuk tujuan kampanye.',privacy:true},
+      {id:'L2',title:'Distribusi bantuan ke 3 desa',cat:'distribusi',amount:30e6,date:'2026-11-26',store:'PT Angkut Cepat',desc:'Sewa 4 truk dan bahan bakar untuk menyalurkan bantuan ke Desa Sukamaju, Mekarsari, dan Cibening.',proofs:['truk','struk','serah'],ocr:30e6,status:'verified',submitted:'2026-11-27',processed:'2026-11-28',note:'Bukti valid, sesuai nominal, dan digunakan untuk tujuan kampanye.',privacy:true},
+      {id:'L3',title:'Pembelian sembako (Tahap 1)',cat:'pangan',amount:20e6,date:'2026-12-01',store:'Toko Sumber Makmur',desc:'200 paket sembako (beras, minyak, mi instan, gula) untuk 200 keluarga terdampak.',proofs:['sembako','serah','struk'],ocr:20e6,status:'verified',submitted:'2026-12-01',processed:'2026-12-02',note:'Bukti valid, sesuai nominal, dan digunakan untuk tujuan kampanye.',privacy:true},
+      {id:'L5',title:'Sewa perahu evakuasi',cat:'evakuasi',amount:8e6,date:'2026-12-02',store:'Koperasi Nelayan Bahari',desc:'Sewa 2 perahu karet selama 4 hari untuk evakuasi warga lansia dan anak-anak.',proofs:['struk-buram'],ocr:null,status:'revision',submitted:'2026-12-03',processed:'2026-12-04',note:'Foto struk buram sehingga nominal tidak terbaca. Mohon unggah ulang foto struk yang jelas dan tambahkan foto kegiatan evakuasi.',privacy:true},
+      {id:'L4',title:'Pembelian sembako (Tahap 2)',cat:'pangan',amount:25e6,date:'2026-12-04',store:'Toko Sumber Makmur',desc:'250 paket sembako (beras, minyak, mi instan, gula) untuk warga terdampak di Desa Mekarsari.',proofs:['sembako','struk2','serah'],ocr:25e6,status:'pending',submitted:'2026-12-05',processed:null,note:'',privacy:true}
+    ],
+    notifs:[
+      {id:'n1',role:'verifikator',text:'Laporan baru masuk: Pembelian sembako (Tahap 2) – Rp25.000.000',time:'2026-12-05',read:false,go:['v_review',{id:'L4'}]},
+      {id:'n2',role:'penggalang',text:'Laporan "Sewa perahu evakuasi" perlu direvisi. Lihat catatan Tim Verifikasi.',time:'2026-12-04',read:false,go:['p_report',{id:'L5'}]},
+      {id:'n3',role:'penggalang',text:'Pengingat: dana yang dicairkan pada 30 Nov 2026 perlu dilaporkan sebelum 14 Des 2026.',time:'2026-12-03',read:true,go:['p_home',{}]},
+      {id:'n4',role:'donatur',text:'Penggunaan dana baru terverifikasi: Pembelian sembako (Tahap 1) – Rp20.000.000',time:'2026-12-02',read:false,go:['d_proof',{id:'L3'}]},
+      {id:'n5',role:'donatur',text:'Dana Rp50.000.000 telah dicairkan ke penggalang dana (Pencairan Tahap 2).',time:'2026-11-30',read:true,go:['d_trans',{tab:'timeline'}]},
+      {id:'n6',role:'penggalang',text:'Laporan "Pembelian sembako (Tahap 1)" telah diverifikasi.',time:'2026-12-02',read:true,go:['p_report',{id:'L3'}]}
+    ],
+    session:null
+  };
+}
+let DB=seed();
+try{DB.session=localStorage.getItem('kb-web-session')||null;}catch(e){}
+async function api(url,body){
+  const r=await fetch(url,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||('HTTP '+r.status));return j;
+}
+let lastVersion=null;
+async function refresh(){
+  try{const st=await api('/api/state');TODAY=st.today||TODAY;const changed=st.version!==lastVersion;lastVersion=st.version;DB.reports=st.reports;DB.notifs=st.notifs;SERVER_OK=true;return changed;}
+  catch(e){SERVER_OK=false;return false;}
+}
+function save(){try{DB.session?localStorage.setItem('kb-web-session',DB.session):localStorage.removeItem('kb-web-session');}catch(e){}}
+
+/* ================= HELPERS ================= */
+const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
+const rpShort=n=>n>=1e6?'Rp'+(n/1e6).toLocaleString('id-ID',{maximumFractionDigits:1})+' jt':rp(n);
+const BULAN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const fd=s=>{if(!s)return'-';const[y,m,d]=s.split('-').map(Number);return d+' '+BULAN[m-1]+' '+y;};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=id=>DB.reports.find(r=>r.id===id);
+const sum=(arr)=>arr.reduce((a,r)=>a+r.amount,0);
+function stats(){
+  const CR=campReports();const disbursed=CAMPAIGN.disb.reduce((a,d)=>a+d.amount,0);
+  const verified=sum(CR.filter(r=>r.status==='verified'));
+  const pending=sum(CR.filter(r=>r.status==='pending'));
+  const revision=sum(CR.filter(r=>r.status==='revision'));
+  const inReview=pending+revision;
+  const unreported=Math.max(0,disbursed-verified-inReview);
+  const notDisbursed=CAMPAIGN.collected-disbursed;
+  return {disbursed,verified,pending,revision,inReview,unreported,notDisbursed};
+}
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+function statusPill(s,forDonor){
+  if(s==='verified')return `<span class="pill ok">${I('check')}Terverifikasi</span>`;
+  if(s==='pending')return `<span class="pill wait">${I('clock')}Menunggu Verifikasi</span>`;
+  if(s==='revision')return forDonor?`<span class="pill wait">${I('edit')}Sedang Diperbaiki</span>`:`<span class="pill rev">${I('alert')}Perlu Revisi</span>`;
+  return '';
+}
+function ocrBlock(r){
+  if(!r.ocrItems||!r.ocrItems.length)return '';
+  const src='Terbaca otomatis dari struk';
+  return `<div class="sec-title"><div class="h2">Rincian dari Struk</div><span class="pill plan">${I('scan')}${src}</span></div>
+  <div class="card">${r.ocrItems.map(i=>`<div class="list-item" style="padding:10px 14px"><div class="grow" style="font-size:13px">${esc(i.nama)}${i.qty?` <span class="xs">× ${Number(i.qty).toLocaleString('id-ID')}</span>`:''}</div><div class="b" style="font-size:13px">${i.harga?rp(i.harga):'-'}</div></div>`).join('')}
+  <div class="list-item" style="padding:10px 14px;background:#F2FAFE"><div class="grow b" style="font-size:13px">Total di struk</div><div class="b" style="color:var(--amt)">${r.ocr!=null?rp(r.ocr):'-'}</div></div></div>`;
+}
+const unread=role=>DB.notifs.filter(n=>n.role===role&&!n.read).length;
+function catIco(cat){const c=CATS[cat]||CATS.logistik;return `<div class="ico">${I(c.icon)}</div>`;}
+
+/* ================= STATE / NAV ================= */
+const S={screen:'login',params:{},stack:[],sheet:null,toast:null,loginRole:'donatur',form:null,checks:{},ocrState:'idle'};
+const ROOTS={donatur:['u_home','u_trans','notif','akun'],penggalang:['p_home','p_form','notif','akun'],verifikator:['v_list','notif','akun']};
+function role(){return DB.session;}
+function go(screen,params={},opts={}){
+  if(opts.reset){S.stack=[];}
+  else if(opts.replace){}
+  else S.stack.push([S.screen,S.params]);
+  S.screen=screen;S.params=params;S.sheet=null;
+  if(screen==='p_form'&&!opts.keepForm){S.form=newForm(params.id);S.ocrState=S.form.ocr!=null&&params.id?'done':'idle';}
+  render(true);
+}
+function back(){const p=S.stack.pop();if(p){S.screen=p[0];S.params=p[1];}else{S.screen=USERS[role()]?.home||'login';S.params={};}S.sheet=null;render(true);}
+function toast(msg){S.toast=msg;render();clearTimeout(toast.t);toast.t=setTimeout(()=>{S.toast=null;render();},2600);}
+function newForm(id){
+  const r=id&&R(id);
+  if(r)return{key:id,editingId:id,cat:r.cat,amount:r.amount,date:r.date,store:r.store,desc:r.desc,proofs:[...r.proofs],ocr:r.ocr,ocrItems:r.ocrItems||[],ocrSource:r.ocrSource||null,ocrConf:r.ocrConf??null,ocrNote:r.ocrNote||'',privacy:r.privacy,errors:{}};
+  return{key:'new',editingId:null,cat:'',amount:'',date:'',store:'',desc:'',proofs:[],ocr:null,ocrItems:[],ocrSource:null,ocrConf:null,ocrNote:'',privacy:false,errors:{}};
+}
+
+/* ================= SHARED PIECES ================= */
+function appbar({title,brand,backBtn,right=''}){
+  return `<div class="appbar">${backBtn?`<button class="ab-btn" data-act="back" aria-label="Kembali">${I('arrowLeft')}</button>`:'<div class="ab-sp"></div>'}
+  <div class="ab-title ${brand?'brand':''}">${brand?'Kitabisa':esc(title)}</div>${right||'<div class="ab-sp"></div>'}</div>`;
+}
+function bellBtn(){const n=unread(role());return `<button class="ab-btn" data-go="notif" aria-label="Notifikasi">${I('bell')}${n?`<span class="dot">${n}</span>`:''}</button>`;}
+function bottomNav(){
+  const r=role();if(!r)return'';
+  const items={donatur:[['u_home','Beranda','home'],['u_trans','Transparansi','chart'],['notif','Inbox','bell'],['akun','Akun','user']],
+    penggalang:[['p_home','Beranda','home'],['p_form','Lapor','plus'],['notif','Inbox','bell'],['akun','Akun','user']],
+    verifikator:[['v_list','Antrean','inbox'],['notif','Inbox','bell'],['akun','Akun','user']]}[r];
+  return `<nav class="bottomnav">${items.map(([s,l,ic])=>{const n=s==='notif'?unread(r):(s==='v_list'?DB.reports.filter(x=>x.status==='pending').length:0);
+    return `<button class="${S.screen===s?'on':''}" data-nav="${s}">${I(ic)}${l}${n?`<span class="dot">${n}</span>`:''}</button>`;}).join('')}</nav>`;
+}
+function campaignMini(withChev){
+  return `<div class="card pad row">
+    <img class="thumb" src="${art(CAMPAIGN.img)}" alt="">
+    <div class="grow"><div class="h3" style="line-height:1.3">${CAMPAIGN.title}</div>
+    <div class="row mt8" style="gap:6px"><span class="sm">oleh ${CAMPAIGN.org}</span><span class="verif">${I('check')}</span></div></div>
+    ${withChev?`<span class="chev">${I('chevR')}</span>`:''}</div>`;
+}
+function reportRow(r,target,forDonor){
+  return `<button class="list-item" data-go="${target}" data-p='${JSON.stringify({id:r.id})}'>
+    ${catIco(r.cat)}
+    <div class="grow"><div class="li-t">${esc(r.title)}</div><div class="xs mt8" style="margin-top:4px">${fd(r.date)}</div></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><div class="li-amt">${rp(r.amount)}</div>${statusPill(r.status,forDonor)}</div>
+    <span class="chev">${I('chevR')}</span></button>`;
+}
+
+/* ================= SCREENS ================= */
+const SCREENS={};
+
+/* ---------- LOGIN (menu peran) ---------- */
+SCREENS.login=()=>{
+  const u=USERS[S.loginRole];
+  return `<div class="content" style="padding:0"><div class="login">
+    <div class="logo">Kitabisa</div>
+    <div class="sm" style="text-align:center;margin-top:4px">Donasi &amp; Transparansi Dana</div>
+    <div class="h2 mt20">Masuk sebagai</div>
+    ${Object.entries(USERS).map(([k,v])=>`<button class="role ${S.loginRole===k?'on':''}" data-act="pickRole" data-arg="${k}">
+      <div class="ico">${I(v.icon)}</div><div class="grow"><div class="h3">${v.label}</div><div class="xs" style="margin-top:2px;line-height:1.4">${v.desc}</div></div><span class="radio"></span></button>`).join('')}
+    <div class="field mt16"><label class="lb">Email</label><input class="inp" value="${u.email}" readonly></div>
+    <div class="field"><label class="lb">Kata sandi</label><input class="inp" type="password" value="prototype" readonly></div>
+    <button class="btn btn-primary mt20" data-act="login">Masuk sebagai ${u.label}</button>
+  </div></div>`;
+};
+
+/* ---------- DONATUR: detail kampanye ---------- */
+/* ---------- PENGGUNA: beranda (gaya beranda Kitabisa) ---------- */
+function donut(seg,total,center){
+  const r=15.915,c=100;let off=0;
+  const arcs=seg.filter(x=>x[1]>0).map(x=>{const len=x[1]/total*c;const el=`<circle cx="21" cy="21" r="${r}" fill="none" stroke="${x[0]}" stroke-width="6" stroke-dasharray="${len} ${c-len}" stroke-dashoffset="${-off}"/>`;off+=len;return el;}).join('');
+  return `<div class="donut"><svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="${r}" fill="none" stroke="#EEE" stroke-width="6"/>${arcs}</svg><div class="dc"><b>${center}%</b><span>digunakan &amp; terverifikasi</span></div></div>`;
+}
+function campStats(c){const keep=CAMPAIGN;CAMPAIGN=c;const st=stats();const last=campReports().filter(r=>r.status==='verified').map(r=>r.processed).sort().pop();CAMPAIGN=keep;return {...st,last};}
+function ccard(c){
+  const cs=campStats(c);
+  return `<button data-go="d_home" data-p='{"c":"${c.id}"}' class="ccard">
+    <div class="cimg"><img src="${art(c.img)}" alt=""><span class="cday">${c.daysLeft} hari lagi</span>${cs.last?`<span class="ctr">${I('badge')}Transparan</span>`:''}</div>
+    <div class="cb"><div class="corg">${c.org}${I('check')}</div><div class="ctt">${c.title}</div>
+    <div class="camt">Terkumpul<b>${rp(c.collected)}</b></div><div class="bar"><i style="width:${pct(c.collected,c.target)}%"></i></div></div></button>`;
+}
+function transCard(c){
+  const cs=campStats(c);const my=MY_DONATIONS[c.id];const used=pct(cs.verified,c.collected);
+  return `<button class="lcard" data-go="d_trans" data-p='{"c":"${c.id}","tab":"ringkasan"}'><img src="${art(c.img)}" alt=""><div class="grow">
+    <div class="xs">${c.org}</div><div class="li-t" style="margin-top:3px;font-weight:600;font-size:13px">${c.title}</div>
+    ${my?`<div class="xs" style="margin-top:4px;color:#0B75A0;font-weight:600">${I('heart','')} Donasimu ${rp(my.amount)}</div>`:''}
+    <div class="row between" style="margin-top:6px"><span class="xs">Digunakan &amp; terverifikasi</span><b style="font-size:12px;color:var(--amt)">${used}%</b></div>
+    <div class="bar" style="height:4px;margin-top:3px"><i style="width:${used}%"></i></div>
+    <div class="xs" style="margin-top:4px;color:${cs.last?'#15803D':'var(--muted)'}">${cs.last?'Laporan terakhir diverifikasi '+fd(cs.last):(c.disb.length?'Menunggu laporan penggunaan dana':'Dana belum dicairkan')}</div></div></button>`;
+}
+SCREENS.u_home=(p,ctx)=>{
+  const menu=[['heart','Donasi'],['coins','Zakat'],['users','Galang Dana'],['shield','Transparansi Dana',1],['alert','Bencana Alam'],['book','Pendidikan'],['med','Kesehatan'],['grid','Lainnya']];
+  const transparan=CAMPAIGNS.filter(c=>campStats(c).last);
+  return `<div class="homebar"><div class="search">Cari yang ingin kamu bantu${I('search')}</div>${bellBtn().replace('ab-btn','ab-btn hbell')}</div>
+  <div class="content">
+    <button class="promo" data-nav="u_trans" style="width:100%;text-align:left;display:block">
+      <div class="pt">Donasimu dipakai untuk apa?</div>
+      <div class="ps">Pantau penggunaan dana setiap kampanye secara terbuka, rinci, dan terverifikasi.</div>
+      <span class="pb">Cek Transparansi Dana${I('chevR')}</span>
+      <svg class="pi" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.2">${P.shield}</svg>
+    </button>
+    <div class="dots"><i class="on"></i><i></i><i></i></div>
+    <div class="hsec"><h3>Mau berbuat baik apa hari ini?</h3></div>
+    <div class="menu-grid">${menu.map(([ic,l,n])=>`<button ${n?'data-nav="u_trans"':'data-act="demoOnly"'}><span class="mi">${I(ic)}${n?'<span class="new">BARU</span>':''}</span>${l}</button>`).join('')}</div>
+    <div class="hsec"><h3>Mendesak: Bantu Sekarang</h3><button class="link" data-nav="u_trans">Lihat semua</button></div>
+    <div class="hscroll">${CAMPAIGNS.map(c=>ccard(c)).join('')}</div>
+    <div class="hsec"><h3>Kampanye Transparan</h3><span class="pill ok">${I('badge')}Rutin melapor</span></div>
+    ${transparan.map(transCard).join('')}
+  </div>`+(ctx.nav?bottomNav():'');
+};
+/* ---------- PENGGUNA: pilih kampanye untuk cek transparansi ---------- */
+SCREENS.u_trans=(p,ctx)=>{
+  const mine=CAMPAIGNS.filter(c=>MY_DONATIONS[c.id]);const others=CAMPAIGNS.filter(c=>!MY_DONATIONS[c.id]);
+  return appbar({title:'Transparansi Dana',backBtn:ctx.back,right:bellBtn()})+`<div class="content">
+    <div class="banner"><div class="bn-ico">${I('shield')}</div><div><div class="h3">Cek penggunaan dana</div><div class="xs" style="margin-top:2px;line-height:1.45">Pilih kampanye untuk melihat aliran dana, bukti, dan status verifikasinya. Siapa pun bisa mengecek, tidak harus berdonasi.</div></div></div>
+    <div class="search mt12" style="height:42px;border-radius:21px">Cari kampanye${I('search')}</div>
+    ${mine.length?`<div class="sec-title"><div class="h2">Kampanye yang kamu dukung</div><span class="xs">${mine.length} kampanye</span></div>${mine.map(transCard).join('')}`:''}
+    <div class="sec-title"><div class="h2">Kampanye lainnya</div></div>
+    ${others.map(transCard).join('')}
+  </div>`+(ctx.nav?bottomNav():'');
+};
+
+SCREENS.d_home=(p,ctx)=>{
+  setCamp(p.c);const st=stats();const my=MY_DONATIONS[CAMPAIGN.id];const tab=p.htab||'tentang';
+  const verifiedList=campReports().filter(r=>r.status==='verified').sort((a,b)=>b.date.localeCompare(a.date));
+  let body='';
+  if(tab==='tentang')body=`<div class="h3 mt16">Cerita Kampanye</div><p class="sm mt8" style="color:#33445C;line-height:1.6;font-size:13.5px">${CAMPAIGN.story}</p>`;
+  if(tab==='update')body=verifiedList.map(r=>`<div class="card pad mt12"><div class="xs">${fd(r.processed)} · Laporan penggunaan dana</div><div class="h3 mt8">${esc(r.title)} – ${rp(r.amount)}</div><div class="sm mt8">${esc(r.desc)}</div></div>`).join('');
+  if(tab==='donatur')body=['Hamba Allah|Rp500.000|2 jam lalu','Rina Putri|Rp100.000|5 jam lalu','Budi S.|Rp250.000|1 hari lalu','Orang Baik|Rp1.000.000|1 hari lalu'].map(x=>{const[a,b,c]=x.split('|');return `<div class="row mt12"><div class="ico" style="width:38px;height:38px;border-radius:19px">${I('user')}</div><div class="grow"><div class="h3" style="font-size:14px">${a}</div><div class="xs">${c}</div></div><div class="b" style="font-size:13.5px">${b}</div></div>`;}).join('');
+  return appbar({brand:1,backBtn:ctx.back,right:`<div class="row" style="gap:0">${bellBtn()}<button class="ab-btn" data-act="share">${I('share')}</button></div>`})+
+  `<div class="content">
+    <div class="hero"><img src="${art(CAMPAIGN.img)}" alt="Foto kampanye"><span class="tag">${CAMPAIGN.tag}</span><span class="cnt">1/5</span></div>
+    <div class="h1 mt12">${CAMPAIGN.title}</div>
+    <div class="row mt8" style="gap:8px"><span class="sm">oleh <b style="color:var(--ink)">${CAMPAIGN.org}</b></span><span class="verif">${I('check')}Terverifikasi</span></div>
+    ${my?`<div class="donated">${I('heart')}Kamu berdonasi ${rp(my.amount)} di kampanye ini (${fd(my.date)}) · kabar penggunaan dana akan dikirim ke Inbox</div>`:''}
+    <div class="card pad mt12">
+      <div class="row between"><div><span class="b" style="font-size:19px">${rp(CAMPAIGN.collected)}</span> <span class="sm">terkumpul</span></div><span class="b blue">${pct(CAMPAIGN.collected,CAMPAIGN.target)}%</span></div>
+      <div class="sm" style="margin-top:2px">dari ${rp(CAMPAIGN.target)}</div>
+      <div class="bar mt12"><i style="width:${pct(CAMPAIGN.collected,CAMPAIGN.target)}%"></i></div>
+      <div class="row between mt12 sm"><span class="row" style="gap:6px">${I('user')}${CAMPAIGN.donors.toLocaleString('id-ID')} donatur</span><span class="row" style="gap:6px">${I('clock')}${CAMPAIGN.daysLeft} hari lagi</span></div>
+    </div>
+    <button class="card pad mt12 row" style="width:100%;text-align:left;border-color:var(--blue-100);background:linear-gradient(120deg,#fff,#F1F7FF)" data-go="d_trans" data-p='{"c":"${CAMPAIGN.id}","tab":"ringkasan"}'>
+      <div class="ico">${I('chart')}</div>
+      <div class="grow"><div class="h3">Lihat Transparansi Dana</div><div class="xs" style="margin-top:3px">${rp(st.verified)} digunakan &amp; terverifikasi · ${pct(st.verified,CAMPAIGN.collected)}%</div></div>
+      <span class="chev">${I('chevR')}</span></button>
+    <button class="btn btn-primary mt12" data-act="donate">${I('heart')}Donasi Sekarang</button>
+    <div class="subtabs">${[['tentang','Tentang'],['update',`Update (${verifiedList.length})`],['donatur','Donatur (1.248)']].map(([k,l])=>`<button class="${tab===k?'on':''}" data-go="d_home" data-p='{"htab":"${k}","c":"${CAMPAIGN.id}"}' data-replace="1">${l}</button>`).join('')}</div>
+    ${body}
+    ${verifiedList.length?`<div class="note g mt16">${I('badge')}<div><b>Kampanye Transparan</b>Penggalang dana rutin melaporkan penggunaan dana dan setiap laporan diperiksa Tim Kitabisa.</div></div>`:`<div class="note mt16">${I('info')}<div><b>Belum ada laporan terverifikasi</b>Laporan penggunaan dana akan tampil di Transparansi Dana setelah diperiksa Tim Kitabisa.</div></div>`}
+  </div>`+(ctx.nav?bottomNav():'');
+};
+
+/* ---------- DONATUR: transparansi (ringkasan/timeline/rincian) ---------- */
+SCREENS.d_trans=(p,ctx)=>{
+  setCamp(p.c);const tab=p.tab||'ringkasan';const st=stats();
+  const tabs=`<div class="tabs mt12">${[['ringkasan','Ringkasan','chart'],['timeline','Timeline','clock'],['rincian','Rincian','doc']].map(([k,l,ic])=>`<button class="${tab===k?'on':''}" data-go="d_trans" data-p='{"tab":"${k}"}' data-replace="1">${I(ic)}${l}</button>`).join('')}</div>`;
+  let body='';
+  if(tab==='ringkasan'){
+    const C=CAMPAIGN.collected;
+    const seg=[['#10A8E5',st.verified,'Digunakan & terverifikasi'],['#F5B547',st.inReview,'Dilaporkan, sedang diperiksa'],['#8FD3EE',st.unreported,'Dicairkan, belum dilaporkan'],['#DADADA',st.notDisbursed,'Belum dicairkan']];
+    const byCat={};campReports().filter(r=>r.status==='verified').forEach(r=>byCat[r.cat]=(byCat[r.cat]||0)+r.amount);
+    const maxC=Math.max(...Object.values(byCat),1);
+    const recent=campReports().filter(r=>r.status!=='revision').sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
+    body=`<div class="card pad mt12">
+      <div class="sm">Total Donasi Terkumpul</div>
+      <div class="row between"><div class="h1" style="font-size:24px">${rp(C)}</div><span class="pill plan" style="font-size:13px">${pct(C,CAMPAIGN.target)}%</span></div>
+      <div class="sm">dari target ${rp(CAMPAIGN.target)}</div>
+      <div class="bar mt12"><i style="width:${pct(C,CAMPAIGN.target)}%"></i></div>
+    </div>
+    <div class="sec-title"><div class="h2">Alur Dana</div></div>
+    <div class="flow">
+      <div class="fs"><div class="xs">Terkumpul</div><b>${rpShort(C)}</b></div><div class="arr">${I('chevR')}</div>
+      <div class="fs"><div class="xs">Dicairkan</div><b>${rpShort(st.disbursed)}</b></div><div class="arr">${I('chevR')}</div>
+      <div class="fs" style="background:var(--blue-50);border-color:var(--blue-100)"><div class="xs">Digunakan</div><b class="blue">${rpShort(st.verified)}</b></div>
+    </div>
+    <div class="card pad mt12">
+      <div class="h3">Posisi Dana Saat Ini</div>
+      <div class="donut-wrap mt12">${donut(seg,C,pct(st.verified,C))}
+      <div class="dleg">${seg.map(s=>`<div><span style="--c:${s[0]}">${s[2]}</span><b>${rp(s[1])}</b></div>`).join('')}</div></div>
+    </div>
+    <div class="card pad mt12">
+      <div class="h3">Penggunaan per Kategori</div>
+      ${Object.keys(byCat).length?'':'<div class="sm mt12">Belum ada penggunaan dana yang terverifikasi.</div>'}
+      ${Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<button class="cbar" style="display:block;width:100%;text-align:left" data-go="d_trans" data-p='{"tab":"rincian","cat":"${k}"}' data-replace="1"><div class="row between"><span>${CATS[k].label}</span><b>${rp(v)} ${I('chevR','chev')}</b></div><div class="bar"><i style="width:${v/maxC*100}%"></i></div></button>`).join('')}<div class="xs mt8">Ketuk kategori untuk melihat rinciannya</div>
+    </div>
+    ${st.verified?'':'<!--'}<div class="note g mt12">${I('shield')}<div><b>Laporan diverifikasi oleh Tim Kitabisa</b>Hanya laporan dengan bukti valid yang dihitung sebagai dana digunakan.</div></div>${st.verified?'':'-->'}
+    <div class="sec-title"><div class="h2">Penggunaan Dana Terbaru</div><button class="link" data-go="d_trans" data-p='{"tab":"rincian"}' data-replace="1">Lihat Semua${I('arrowR')}</button></div>
+    ${recent.length?`<div class="card">${recent.map(r=>reportRow(r,'d_proof',true)).join('')}</div>`:`<div class="empty"><div class="ico">${I('doc')}</div>${CAMPAIGN.disb.length?'Penggalang dana belum mengirim laporan penggunaan dana.':'Dana kampanye ini belum dicairkan, jadi belum ada penggunaan dana.'}</div>`}`;
+  }
+  if(tab==='timeline'){
+    const ev=[];
+    if(CAMPAIGN.plan)ev.push({date:CAMPAIGN.plan.date,kind:'plan'});
+    CAMPAIGN.disb.forEach(d=>ev.push({date:d.date,kind:'cair',d}));
+    campReports().forEach(r=>ev.push({date:r.date,kind:'rep',r}));
+    ev.sort((a,b)=>b.date.localeCompare(a.date)||(a.kind==='cair'?1:-1));
+    body=`<div class="note mt12" style="padding:12px">${I('info')}<div style="font-size:12.5px">Riwayat pencairan dan penggunaan dana dari terbaru hingga awal kampanye.</div></div>
+    <div class="tl mt16">${ev.map(e=>{
+      if(e.kind==='plan')return `<div class="tl-item"><span class="tl-dot hollow"></span><div class="card pad row"><div class="ico">${I('calendar')}</div><div class="grow"><div class="li-t">${CAMPAIGN.plan.title}</div><div class="xs" style="margin-top:4px">Rencana: ${fd(CAMPAIGN.plan.date)}</div></div><span class="pill plan">Dalam Rencana</span></div></div>`;
+      if(e.kind==='cair')return `<div class="tl-item"><span class="tl-dot cair">${I('wallet')}</span><div class="card pad row" style="background:#F7F7FF"><div class="ico p">${I('wallet')}</div><div class="grow"><div class="li-t">${e.d.label}</div><div class="xs" style="margin-top:4px">${fd(e.d.date)} · ke rekening penggalang</div></div><div style="text-align:right"><span class="pill cair">Dicairkan</span><div class="li-amt mt8">${rp(e.d.amount)}</div></div></div></div>`;
+      const r=e.r;const dc=r.status==='verified'?'':r.status==='pending'?'wait':'wait';
+      return `<div class="tl-item"><span class="tl-dot ${dc}">${I(r.status==='verified'?'check':'clock')}</span><button class="card pad row" style="width:100%;text-align:left" data-go="d_proof" data-p='{"id":"${r.id}"}'>${catIco(r.cat)}<div class="grow"><div class="li-t">${esc(r.title)}</div><div class="xs" style="margin-top:4px">${fd(r.date)}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">${statusPill(r.status,true)}<div class="li-amt">${rp(r.amount)}</div></div></button></div>`;
+    }).join('')}</div>
+    <div class="note mt8">${I('info')}<div><b>Catatan</b>Timeline diperbarui otomatis dari laporan penggalang dana dan hasil verifikasi Tim Kitabisa.</div></div>`;
+  }
+  if(tab==='rincian'){
+    const f=p.cat||'all';
+    const list=campReports().filter(r=>f==='all'||r.cat===f).sort((a,b)=>b.date.localeCompare(a.date));
+    const used=list.filter(r=>r.status==='verified');
+    body=`<div class="card pad mt12 row" style="align-items:stretch">
+      <div class="grow"><div class="xs">Total Dana Digunakan</div><div class="b" style="font-size:18px;margin-top:4px">${rp(st.verified)}</div><div class="xs">${pct(st.verified,CAMPAIGN.collected)}% dari terkumpul</div></div>
+      <div style="width:1px;background:var(--line)"></div>
+      <div class="grow" style="padding-left:6px"><div class="xs">Sisa Dana</div><div class="b" style="font-size:18px;margin-top:4px">${rp(CAMPAIGN.collected-st.verified)}</div><div class="xs">${100-pct(st.verified,CAMPAIGN.collected)}% · termasuk yang diproses</div></div>
+    </div>
+    <div class="chips mt12">${[['all','Semua Kategori'],...Object.entries(CATS).filter(([k])=>campReports().some(r=>r.cat===k)).map(([k,v])=>[k,v.label])].map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-go="d_trans" data-p='{"tab":"rincian","cat":"${k}"}' data-replace="1">${l}</button>`).join('')}</div>
+    ${list.length?`<div class="card mt12">${list.map(r=>reportRow(r,'d_proof',true)).join('')}</div>
+    <div class="row between mt12 sm" style="padding:0 4px"><span>Subtotal terverifikasi (${used.length} item)</span><b style="color:var(--ink)">${rp(sum(used))}</b></div>`
+    :`<div class="empty"><div class="ico">${I('doc')}</div>Belum ada pengeluaran di kategori ini.</div>`}
+    <div class="note mt16">${I('info')}<div><b>Catatan</b>Setiap pengeluaran dilengkapi bukti transaksi dan diperiksa oleh Tim Kitabisa sebelum dihitung sebagai dana digunakan.</div></div>`;
+  }
+  return appbar({title:tab==='ringkasan'?'Dashboard Transparansi Dana':'Transparansi Dana',backBtn:ctx.back,right:bellBtn()})+
+  `<div class="content"><button class="card pad row" style="width:100%;text-align:left" data-nav="u_trans"><img class="thumb" style="width:56px;height:48px" src="${art(CAMPAIGN.img)}" alt=""><div class="grow"><div class="xs">Kampanye</div><div class="h3" style="font-size:13.5px;line-height:1.3">${CAMPAIGN.title}</div>${MY_DONATIONS[CAMPAIGN.id]?`<div class="xs" style="color:#0B75A0;font-weight:600;margin-top:2px">Donasimu ${rp(MY_DONATIONS[CAMPAIGN.id].amount)}</div>`:''}</div><span class="link">Ganti${I('chevR')}</span></button>${tabs}${body}</div>`+(ctx.nav?bottomNav():'');
+};
+
+/* ---------- DONATUR: detail bukti ---------- */
+function proofViewer(r,i,prefix){
+  const n=r.proofs.length;i=Math.min(i||0,n-1);
+  return `<div class="viewer"><img src="${imgSrc(r.proofs[i])}" alt="Bukti ${i+1}">
+    ${n>1?`<button class="vbtn l" data-act="pimg" data-arg="${(i-1+n)%n}">${I('chevL')}</button><button class="vbtn r" data-act="pimg" data-arg="${(i+1)%n}">${I('chevR')}</button>`:''}
+    <button class="vfull" data-act="zoom" data-arg="${r.id}|${i}">${I('max')}</button><span class="vcnt">${i+1} / ${n}</span></div>
+    <div class="thumbs mt8">${r.proofs.map((p,k)=>`<button class="t ${k===i?'on':''}" data-act="pimg" data-arg="${k}"><img src="${imgSrc(p)}" alt=""></button>`).join('')}</div>`;
+}
+SCREENS.d_proof=(p,ctx)=>{
+  const r=R(p.id);if(r)setCamp(r.campaign);if(!r)return appbar({title:'Detail',backBtn:1})+'<div class="empty">Data tidak ditemukan</div>';
+  const res=r.status==='verified'?`<div class="note g mt16">${I('shield')}<div><b>Hasil Verifikasi</b>${esc(r.note)}<div class="xs mt8">Diverifikasi Tim Kitabisa · ${fd(r.processed)}</div></div></div>`
+    :r.status==='pending'?`<div class="note a mt16">${I('clock')}<div><b>Sedang diperiksa</b>Laporan ini sedang diperiksa Tim Kitabisa. Nominal belum dihitung sebagai dana digunakan.</div></div>`
+    :`<div class="note a mt16">${I('edit')}<div><b>Sedang diperbaiki penggalang dana</b>Tim Kitabisa meminta bukti tambahan sebelum laporan ini diverifikasi.</div></div>`;
+  return appbar({title:'Detail Bukti & Verifikasi',backBtn:1})+
+  `<div class="content">
+    <div class="card"><div class="pad row">${catIco(r.cat)}<div class="grow"><div class="h3" style="line-height:1.3">${esc(r.title)}</div><div class="xs" style="margin-top:3px">${fd(r.date)}</div></div>${statusPill(r.status,true)}</div>
+    <div class="divider" style="margin:0"></div>
+    <dl class="kv pad"><dt>Nominal</dt><dd class="b" style="font-size:15px">${rp(r.amount)}</dd><dt>Kategori</dt><dd><span class="pill plan">${CATS[r.cat].label}</span></dd><dt>Toko / Vendor</dt><dd>${esc(r.store)}</dd><dt>Deskripsi</dt><dd>${esc(r.desc)}</dd></dl></div>
+    <div class="sec-title"><div class="h2">Bukti Penggunaan Dana</div><span class="sm">${r.proofs.length} file</span></div>
+    ${proofViewer(r,S.params.i)}
+    ${r.privacy?`<div class="row xs mt8" style="gap:6px">${I('eyeOff')}Wajah penerima manfaat disamarkan untuk melindungi privasi.</div>`:''}
+    ${ocrBlock(r)}
+    ${res}
+  </div>`;
+};
+
+/* ---------- NOTIFIKASI (semua peran) ---------- */
+SCREENS.notif=(p,ctx)=>{
+  const list=DB.notifs.filter(n=>n.role===role()).sort((a,b)=>b.time.localeCompare(a.time));
+  return appbar({title:'Notifikasi',backBtn:ctx.back,right:list.some(n=>!n.read)?`<button class="ab-btn" data-act="readAll" title="Tandai dibaca">${I('check')}</button>`:''})+
+  `<div class="content">${list.length?`<div class="card">${list.map(n=>{
+    const ic=/revisi/i.test(n.text)?['r','alert']:/terverifikasi|diverifikasi/i.test(n.text)?['g','check']:/dicairkan/i.test(n.text)?['p','wallet']:/pengingat/i.test(n.text)?['a','clock']:['','inbox'];
+    return `<button class="list-item" data-act="openNotif" data-arg="${n.id}" style="${n.read?'':'background:#F4F9FF'}"><div class="ico ${ic[0]}">${I(ic[1])}</div><div class="grow"><div style="font-size:13.5px;line-height:1.45;font-weight:${n.read?500:700}">${esc(n.text)}</div><div class="xs" style="margin-top:4px">${fd(n.time)}</div></div>${n.read?'':'<span style="width:9px;height:9px;border-radius:5px;background:var(--blue);flex-shrink:0"></span>'}</button>`;}).join('')}</div>`
+    :`<div class="empty"><div class="ico">${I('bell')}</div>Belum ada notifikasi.</div>`}</div>`+(ctx.nav?bottomNav():'');
+};
+
+/* ---------- AKUN ---------- */
+SCREENS.akun=(p,ctx)=>{
+  const u=USERS[role()];
+  return appbar({title:'Akun',backBtn:ctx.back})+`<div class="content">
+    <div class="card pad row"><div class="ico" style="width:56px;height:56px;border-radius:28px">${I(u.icon)}</div><div class="grow"><div class="h3">${u.name}</div><div class="sm">${u.email}</div><span class="pill plan mt8">${u.label}</span></div></div>
+    <div class="card mt16">
+      <button class="list-item" data-act="logout"><div class="ico">${I('refresh')}</div><div class="grow li-t">Ganti peran</div><span class="chev">${I('chevR')}</span></button>
+      <button class="list-item" data-act="resetDemo"><div class="ico a">${I('refresh')}</div><div class="grow"><div class="li-t">Reset data demo</div><div class="xs">Kembalikan data ke kondisi awal untuk sesi uji berikutnya</div></div></button>
+      <button class="list-item" data-act="logout"><div class="ico r">${I('logout')}</div><div class="grow li-t" style="color:var(--red)">Keluar</div></button>
+    </div>
+    <div class="note mt16">${I('info')}<div style="font-size:12.5px">Data laporan dan foto bukti tersimpan aman di server. Gunakan <b style="display:inline">Reset data demo</b> sebelum sesi pengujian baru.</div></div>
+  </div>`+(ctx.nav?bottomNav():'');
+};
+
+/* ---------- PENGGALANG: beranda ---------- */
+SCREENS.p_home=(p,ctx)=>{
+  setCamp('c1');const st=stats();const mine=[...campReports()].sort((a,b)=>b.submitted.localeCompare(a.submitted));
+  const cnt=s=>campReports().filter(r=>r.status===s).length;
+  const rev=campReports().filter(r=>r.status==='revision');
+  const left=Math.ceil((new Date(CAMPAIGN.deadline)-new Date(TODAY))/864e5);
+  return appbar({brand:1,backBtn:ctx.back,right:bellBtn()})+`<div class="content">
+    <div class="sm">Halo,</div><div class="h1">${USERS.penggalang.name}</div>
+    <div class="sec-title" style="margin-top:14px"><div class="h2">Kampanye Saya</div></div>
+    ${campaignMini()}
+    <div class="card pad mt8"><div class="row between sm"><span>Dicairkan ke rekening Anda</span><b style="color:var(--ink)">${rp(st.disbursed)}</b></div>
+      <div class="row between sm mt8"><span>Sudah dilaporkan</span><b style="color:var(--ink)">${rp(st.verified+st.inReview)}</b></div>
+      <div class="bar mt8"><i style="width:${pct(st.verified+st.inReview,st.disbursed)}%"></i></div></div>
+    ${rev.length?`<button class="note r mt12" style="width:100%;text-align:left" data-go="p_report" data-p='{"id":"${rev[0].id}"}'>${I('alert')}<div class="grow"><b>${rev.length} laporan perlu direvisi</b>"${esc(rev[0].title)}" – lihat catatan Tim Verifikasi.</div><span class="chev">${I('chevR')}</span></button>`:''}
+    ${st.unreported>0?`<div class="note a mt12">${I('clock')}<div><b>Pengingat pelaporan</b>Masih ada dana ${rp(st.unreported)} yang sudah dicairkan tetapi belum dilaporkan. Laporkan sebelum ${fd(CAMPAIGN.deadline)} <b style="display:inline;color:${left<=3?'var(--red)':'var(--amber)'}">(${left>0?'sisa '+left+' hari':'lewat tenggat'})</b>.</div></div>`:''}
+    <div class="row mt12" style="gap:8px">${[['verified','Terverifikasi','g'],['pending','Menunggu','a'],['revision','Perlu Revisi','r']].map(([s,l,c])=>`<div class="card grow" style="padding:12px;text-align:center"><div class="b" style="font-size:20px;color:var(--${c==='g'?'green':c==='a'?'amber':'red'})">${cnt(s)}</div><div class="xs">${l}</div></div>`).join('')}</div>
+    <button class="btn btn-primary mt16" data-go="p_form">${I('plus')}Buat Laporan Penggunaan Dana</button>
+    <div class="sec-title"><div class="h2">Laporan Saya</div></div>
+    <div class="card">${mine.map(r=>reportRow(r,'p_report',false)).join('')}</div>
+  </div>`+(ctx.nav?bottomNav():'');
+};
+
+/* ---------- PENGGALANG: form unggah ---------- */
+SCREENS.p_form=(p,ctx)=>{
+  setCamp('c1');
+  const F=S.form||newForm(p.id);const e=F.errors||{};const isRev=!!F.editingId;const r=isRev&&R(F.editingId);
+  const ocr=S.ocrState;
+  const ocrBox=`<div class="ocr-box mt12">
+    <div class="row">${ocr==='loading'?'<div class="spin"></div>':`<div class="ico" style="width:36px;height:36px;border-radius:10px">${I('scan')}</div>`}
+    <div class="grow"><div class="h3" style="font-size:14px">${ocr==='loading'?`Membaca struk… <span class="xs" id="ocrTimer"></span>`:ocr==='done'?'Data terbaca dari struk':'Isi otomatis dari foto struk'}</div>
+    <div class="xs" style="margin-top:2px">${ocr==='done'?'Periksa kembali sebelum mengirim':'Nominal, tanggal, toko, dan rincian barang terisi otomatis'}</div></div>
+    ${ocr==='idle'?`<button class="chip ${F.proofs.length?'on':''}" data-act="runOcr">${I('sparkle')}Baca</button>`:''}</div>
+    ${ocr==='done'&&F.ocr!=null?`<div class="ocr-res"><span>Toko</span><b>${esc(F.store)}</b><span>Tanggal</span><b>${fd(F.date)}</b><span>Total di struk</span><b>${rp(F.ocr)}</b>${F.ocrSource==='gemini'&&F.ocrConf!=null?`<span>Akurasi baca</span><b>${Math.round(F.ocrConf*100)}%</b>`:''}</div>
+    ${(F.ocrItems||[]).length?`<div class="divider"></div><div class="xs b" style="margin-bottom:6px">Rincian barang terbaca</div>${F.ocrItems.map(i=>`<div class="row between" style="font-size:12.5px;padding:3px 0"><span>${esc(i.nama)}${i.qty?` × ${i.qty}`:''}</span><b>${i.harga?rp(i.harga):'-'}</b></div>`).join('')}`:''}
+    ${F.ocrNote?`<div class="xs mt8" style="color:var(--amber)">${esc(F.ocrNote)}</div>`:''}
+    ${ocr==='done'?`<button class="link mt8" data-act="rerunOcr">${I('refresh')}Baca ulang</button>`:''}`:''}</div>`;
+  const amt=F.amount===''?'':Number(F.amount).toLocaleString('id-ID');
+  return appbar({title:isRev?'Perbaiki Laporan':'Unggah Bukti Penggunaan',backBtn:ctx.back||isRev})+`<div class="content">
+    ${isRev&&r.status==='revision'?`<div class="note r">${I('alert')}<div><b>Catatan Tim Verifikasi</b>${esc(r.note)}</div></div>`:
+    `<div class="banner">${`<div class="bn-ico">${I('upload')}</div>`}<div><div class="h3">Laporkan penggunaan dana</div><div class="xs" style="margin-top:2px;line-height:1.45">Lengkapi dengan bukti yang jelas agar cepat diverifikasi.</div></div></div>`}
+    <div class="mt12">${campaignMini()}</div>
+    <div class="h2 mt20">Bukti Transaksi <em style="color:#E53935;font-style:normal">*</em></div>
+    <label class="drop mt8">
+      <input type="file" accept="image/*" multiple data-file="1">
+      <div class="ico">${I('image')}</div>
+      <div class="grow"><div style="font-size:14px"><b class="blue">Pilih foto</b> atau ambil dari kamera</div><div class="xs" style="margin-top:2px">Struk, nota, dan foto penyaluran · JPG/PNG</div></div>
+    </label>
+    ${(!F.proofs.length||(isRev&&F.proofs.join()==='struk-buram'))?`<button class="link mt8" data-act="sampleProof">${I('plus')}Pakai contoh bukti</button>`:''}
+    ${e.proofs?`<div class="xs mt8" style="color:var(--red)">${e.proofs}</div>`:''}
+    ${F.proofs.length?`<div class="thumbs mt12">${F.proofs.map((pp,k)=>`<div class="t"><img src="${imgSrc(pp)}" alt=""><button class="rm" data-act="rmProof" data-arg="${k}">${I('x')}</button></div>`).join('')}${F.proofs.length<3?'<div class="t" style="background:transparent;border:1.5px dashed #C8D6E6"></div>'.repeat(3-F.proofs.length):''}</div>`:''}
+    ${ocrBox}
+    <div class="h2 mt20">Detail Penggunaan Dana</div>
+    <div class="field"><label class="lb">Kategori Pengeluaran <em>*</em></label><div class="sel-wrap"><select class="inp ${e.cat?'err':''}" data-field="cat"><option value="">Pilih kategori</option>${Object.entries(CATS).map(([k,v])=>`<option value="${k}" ${F.cat===k?'selected':''}>${v.label}</option>`).join('')}</select>${I('chevD')}</div></div>
+    <div class="field"><label class="lb">Nominal Pengeluaran <em>*</em></label><input class="inp ${e.amount?'err':''} ${ocr==='done'&&F.ocr!=null&&Number(F.amount)===F.ocr?'ocr':''}" inputmode="numeric" placeholder="Rp 0" data-field="amount" value="${amt?'Rp '+amt:''}">
+      ${ocr==='done'&&F.ocr!=null&&F.amount!==''&&Number(F.amount)!==F.ocr?`<div class="xs mt8" style="color:var(--amber)">Berbeda dengan total di struk (${rp(F.ocr)}). Tim Verifikasi akan melihat perbedaan ini.</div>`:''}</div>
+    <div class="field"><label class="lb">Tanggal Pengeluaran <em>*</em></label><input class="inp ${e.date?'err':''} ${ocr==='done'&&F.date?'ocr':''}" type="date" min="2026-11-15" max="${TODAY}" data-field="date" value="${F.date}"></div>
+    <div class="field"><label class="lb">Toko / Vendor</label><input class="inp ${ocr==='done'&&F.store?'ocr':''}" placeholder="Contoh: Toko Sumber Makmur" data-field="store" value="${esc(F.store)}"></div>
+    <div class="field"><label class="lb">Deskripsi Penggunaan Dana <em>*</em></label><textarea class="inp ${e.desc?'err':''}" maxlength="200" placeholder="Contoh: Pembelian 250 paket sembako untuk warga terdampak" data-field="desc">${esc(F.desc)}</textarea></div>
+    <button class="check ${F.privacy?'on':''} mt12" data-act="togglePrivacy"><span class="cb">${I('check')}</span><span>Saya sudah menyamarkan wajah dan data pribadi penerima manfaat pada foto.</span></button>
+    ${e.privacy?`<div class="xs" style="color:var(--red)">${e.privacy}</div>`:''}
+    <button class="btn btn-primary mt16" data-act="submitReport">${I('send')}${isRev?'Kirim Ulang Laporan':'Kirim Laporan'}</button>
+  </div>`+(ctx.nav&&!isRev?bottomNav():'');
+};
+
+/* ---------- PENGGALANG: status laporan ---------- */
+SCREENS.p_report=(p,ctx)=>{
+  const r=R(p.id);if(r)setCamp(r.campaign);if(!r)return appbar({title:'Laporan',backBtn:1});
+  const s=r.status;
+  const steps=[['done','Laporan dikirim',fd(r.submitted)],
+    [s==='pending'?'now':'done','Diperiksa Tim Verifikasi',s==='pending'?'Biasanya selesai dalam 1×24 jam':fd(r.processed)],
+    s==='revision'?['bad','Perlu revisi','Perbaiki sesuai catatan lalu kirim ulang']:[s==='verified'?'done':'','Terverifikasi & tampil ke donatur',s==='verified'?fd(r.processed):'Menunggu hasil pemeriksaan']];
+  return appbar({title:'Status Laporan',backBtn:1})+`<div class="content">
+    <div class="card pad"><div class="row">${catIco(r.cat)}<div class="grow"><div class="h3">${esc(r.title)}</div><div class="xs" style="margin-top:3px">${fd(r.date)} · ${rp(r.amount)}</div></div></div><div class="mt12">${statusPill(s)}</div></div>
+    <div class="card pad mt12"><div class="steps">${steps.map(([c,t,d])=>`<div class="step ${c}"><span class="sd">${I(c==='bad'?'x':c==='now'?'clock':'check')}</span><div><div class="st">${t}</div><div class="xs">${d}</div></div></div>`).join('')}</div></div>
+    ${s==='revision'?`<div class="note r mt12">${I('alert')}<div><b>Catatan Tim Verifikasi</b>${esc(r.note)}</div></div><button class="btn btn-primary mt12" data-go="p_form" data-p='{"id":"${r.id}"}'>${I('edit')}Perbaiki Laporan</button>`:''}
+    ${s==='verified'?`<div class="note g mt12">${I('shield')}<div><b>Hasil Verifikasi</b>${esc(r.note)}</div></div>`:''}
+    <div class="sec-title"><div class="h2">Detail Laporan</div></div>
+    <div class="card pad"><dl class="kv"><dt>Kategori</dt><dd>${CATS[r.cat].label}</dd><dt>Toko / Vendor</dt><dd>${esc(r.store)||'-'}</dd><dt>Deskripsi</dt><dd>${esc(r.desc)}</dd></dl>
+    <div class="thumbs mt12">${r.proofs.map((pp,k)=>`<button class="t" data-act="zoom" data-arg="${r.id}|${k}"><img src="${imgSrc(pp)}" alt=""></button>`).join('')}</div></div>
+    ${ocrBlock(r)}
+  </div>`;
+};
+
+/* ---------- TIM VERIFIKASI: antrean ---------- */
+SCREENS.v_list=(p,ctx)=>{
+  const tab=p.tab||'pending';
+  const c=s=>DB.reports.filter(r=>r.status===s).length;
+  const list=DB.reports.filter(r=>r.status===tab).sort((a,b)=>tab==='pending'?a.submitted.localeCompare(b.submitted):b.submitted.localeCompare(a.submitted));
+  return appbar({brand:1,backBtn:ctx.back,right:bellBtn()})+`<div class="content">
+    <div class="banner"><div class="bn-ico">${I('shield')}</div><div><div class="h3">Pemeriksaan Laporan</div><div class="xs" style="margin-top:2px;line-height:1.45">Verifikasi laporan penggunaan dana dari penggalang dana.</div></div></div>
+    <div class="vstat"><div><b style="color:var(--amber)">${c('pending')}</b><span>Menunggu</span></div><div><b style="color:var(--green)">${c('verified')}</b><span>Terverifikasi</span></div><div><b style="color:var(--red)">${c('revision')}</b><span>Perlu Revisi</span></div></div>
+    <div class="tabs mt12">${[['pending','Menunggu','inbox'],['verified','Terverifikasi','check'],['revision','Perlu Revisi','x']].map(([k,l,ic])=>`<button class="${tab===k?'on':''}" data-go="v_list" data-p='{"tab":"${k}"}' data-replace="1">${I(ic)}${l}${k==='pending'&&c(k)?`<span class="cnt">${c(k)}</span>`:''}</button>`).join('')}</div>
+    ${list.length?list.map(r=>`<button class="card mt12" style="width:100%;text-align:left;display:block" data-go="v_review" data-p='{"id":"${r.id}"}'>
+      <div class="pad row"><img class="thumb" src="${imgSrc(r.proofs[0])}" alt=""><div class="grow"><div class="li-t">${esc(r.title)}</div><div class="xs" style="margin-top:3px">${campOf(r.campaign).title}</div><div class="row between mt8"><b style="font-size:14px">${rp(r.amount)}</b><span class="xs">Dikirim ${fd(r.submitted)}</span></div></div><span class="chev">${I('chevR')}</span></div>
+      <div style="border-top:1px solid var(--line);padding:9px 14px" class="row between"><span class="xs">${CATS[r.cat].label} · ${r.proofs.length} bukti</span>${statusPill(r.status)}</div></button>`).join('')
+    :`<div class="empty"><div class="ico">${I('inbox')}</div>Tidak ada laporan di sini.</div>`}
+  </div>`+(ctx.nav?bottomNav():'');
+};
+
+/* ---------- TIM VERIFIKASI: periksa laporan ---------- */
+const CHECKS=['Nominal sesuai dengan struk/bukti','Bukti jelas dan dapat diverifikasi','Penggunaan dana sesuai tujuan kampanye'];
+SCREENS.v_review=(p,ctx)=>{
+  const r=R(p.id);if(r)setCamp(r.campaign);if(!r)return appbar({title:'Periksa',backBtn:1});
+  const st=stats();const ch=S.checks[r.id]||[];
+  const auto=[];
+  if(r.ocr==null)auto.push(['a','alert','Nominal di struk tidak terbaca otomatis','Periksa foto struk secara manual']);
+  else if(r.ocr===r.amount)auto.push(['g','check','Nominal sesuai struk',`Struk ${rp(r.ocr)} = input ${rp(r.amount)}`]);
+  else auto.push(['r','alert','Nominal tidak sesuai struk',`Struk ${rp(r.ocr)} ≠ input ${rp(r.amount)}`]);
+  auto.push(r.date>='2026-11-15'&&r.date<=TODAY?['g','check','Tanggal dalam periode kampanye',fd(r.date)]:['r','alert','Tanggal di luar periode kampanye',fd(r.date)]);
+  const after=st.verified+(r.status==='verified'?0:r.amount);
+  auto.push(after<=st.disbursed?['g','check','Tidak melebihi dana yang dicairkan',`${rp(after)} dari ${rp(st.disbursed)}`]:['r','alert','Melebihi dana yang dicairkan',`${rp(after)} > ${rp(st.disbursed)}`]);
+  const dup=(r.dupOf||[]).filter(id=>R(id));
+  auto.push(dup.length?['r','alert','Kemungkinan bukti ganda',`Mirip dengan laporan: ${dup.map(id=>R(id).title).join(', ')}`]:['g','check','Bukti unik','Tidak ada struk yang sama di laporan lain']);
+  if(r.ocrSource==='gemini')auto.push([r.ocrConf>=0.8?'g':'a',r.ocrConf>=0.8?'check':'alert',`Struk terbaca otomatis · akurasi ${Math.round((r.ocrConf||0)*100)}%`,r.ocrNote||'Tetap cocokkan dengan foto struk']);
+  auto.push(r.privacy?['g','check','Penggalang menyatakan wajah penerima disamarkan','']:['a','alert','Privasi penerima belum dikonfirmasi','']);
+  const all=ch.length===CHECKS.length;
+  return appbar({title:'Periksa Laporan',backBtn:1})+`<div class="content">
+    <div class="card pad row"><img class="thumb" src="${art(CAMPAIGN.img)}" alt=""><div class="grow"><div class="h3" style="line-height:1.3">${CAMPAIGN.title}</div><div class="row mt8" style="gap:6px;flex-wrap:wrap"><span class="sm">${esc(r.title)}</span></div><div class="row mt8" style="gap:6px"><span class="pill plan">${CAMPAIGN.org}</span></div></div></div>
+    <div class="sec-title"><div class="h2">Ringkasan Laporan</div>${statusPill(r.status)}</div>
+    <div class="card pad"><dl class="kv"><dt>Kategori</dt><dd>${CATS[r.cat].label}</dd><dt>Nominal</dt><dd class="b" style="font-size:15px">${rp(r.amount)}</dd><dt>Tanggal</dt><dd>${fd(r.date)}</dd><dt>Toko / Vendor</dt><dd>${esc(r.store)||'-'}</dd><dt>Deskripsi</dt><dd>${esc(r.desc)}</dd></dl>
+      <div class="divider"></div><div class="row between"><span class="h3" style="font-size:14px">Bukti terlampir</span><span class="xs">${r.proofs.length} file · ketuk untuk perbesar</span></div>
+      <div class="thumbs mt8">${r.proofs.map((pp,k)=>`<button class="t" data-act="zoom" data-arg="${r.id}|${k}"><img src="${imgSrc(pp)}" alt=""></button>`).join('')}</div></div>
+    <div class="sec-title"><div class="h2">Pengecekan Otomatis</div></div>
+    <div class="card">${auto.map(([c,ic,t,d])=>`<div class="list-item"><div class="ico ${c}" style="width:34px;height:34px;border-radius:10px">${I(ic)}</div><div class="grow"><div style="font-weight:600;font-size:13.5px">${t}</div>${d?`<div class="xs" style="margin-top:2px">${d}</div>`:''}</div></div>`).join('')}</div>
+    ${ocrBlock(r)}
+    ${r.status==='pending'?`
+    <div class="note mt16" style="display:block"><div class="row" style="gap:10px">${I('info')}<b style="margin:0">Cek dan pastikan</b></div>
+      <div class="mt8">${CHECKS.map((t,k)=>`<button class="check ${ch.includes(k)?'on':''}" data-act="toggleCheck" data-arg="${r.id}|${k}"><span class="cb">${I('check')}</span><span>${t}</span></button>`).join('')}</div></div>
+    <div class="btn-row mt16"><button class="btn btn-outline" data-act="openRevise" data-arg="${r.id}">Perlu Revisi</button><button class="btn btn-primary ${all?'':'disabled'}" data-act="openVerify" data-arg="${r.id}">${I('check')}Verifikasi</button></div>
+    ${all?'':`<div class="xs mt8" style="text-align:center">Centang semua poin pemeriksaan untuk memverifikasi</div>`}`
+    :`<div class="note ${r.status==='verified'?'g':'r'} mt16">${I(r.status==='verified'?'shield':'alert')}<div><b>${r.status==='verified'?'Hasil Verifikasi':'Catatan Revisi'} · ${fd(r.processed)}</b>${esc(r.note)}</div></div>`}
+  </div>`;
+};
+
+/* ================= SHEETS ================= */
+function sheetHTML(){
+  const sh=S.sheet;if(!sh)return'';
+  if(sh.type==='zoom'){const r=R(sh.id);return `<div class="overlay dark" data-act="closeSheet"><button class="closev">${I('x')}</button><img src="${imgSrc(r.proofs[sh.i])}" alt=""><div style="color:#fff;font-size:13px;margin-top:14px">${sh.i+1} / ${r.proofs.length} · ${esc(r.title)}</div></div>`;}
+  if(sh.type==='revise'){const reasons=['Foto struk buram / tidak terbaca','Nominal tidak sesuai struk','Bukti penyaluran kurang','Wajah penerima belum disamarkan'];
+    return `<div class="overlay" data-act="closeSheet"><div class="sheet" data-stop="1"><div class="grab"></div>
+      <div class="h2">Minta Revisi Laporan</div><div class="sm mt8">Catatan ini akan dikirim ke penggalang dana.</div>
+      <div class="chips mt12" style="flex-wrap:wrap">${reasons.map(t=>`<button class="chip" data-act="addReason" data-arg="${esc(t)}">${I('plus')}${t}</button>`).join('')}</div>
+      <div class="field"><label class="lb">Catatan revisi <em>*</em></label><textarea class="inp" id="revNote" placeholder="Jelaskan apa yang perlu diperbaiki">${esc(sh.note||'')}</textarea></div>
+      <div class="btn-row mt16"><button class="btn btn-outline" data-act="closeSheet">Batal</button><button class="btn btn-primary" data-act="doRevise" data-arg="${sh.id}">${I('send')}Kirim</button></div></div></div>`;}
+  if(sh.type==='verify'){const r=R(sh.id);return `<div class="overlay" data-act="closeSheet"><div class="sheet" data-stop="1"><div class="grab"></div>
+      <div class="ico g" style="width:56px;height:56px;border-radius:18px;margin:4px auto 0">${I('shield')}</div>
+      <div class="h2 mt12" style="text-align:center">Verifikasi laporan ini?</div>
+      <div class="sm mt8" style="text-align:center;line-height:1.5">"${esc(r.title)}" senilai <b style="color:var(--ink)">${rp(r.amount)}</b> akan tampil sebagai <b style="color:var(--green)">Terverifikasi</b> di halaman Transparansi Dana donatur.</div>
+      <div class="btn-row mt20"><button class="btn btn-outline" data-act="closeSheet">Batal</button><button class="btn btn-primary" data-act="doVerify" data-arg="${r.id}">${I('check')}Ya, Verifikasi</button></div></div></div>`;}
+  return'';
+}
+
+/* ================= RENDER ================= */
+const phone=document.getElementById('phone');
+function statusbar(){return `<div class="statusbar"><span>10:24</span><span class="sb-r"><span class="sig"><b style="height:4px"></b><b style="height:6px"></b><b style="height:8px"></b><b style="height:10px"></b></span><i></i></span></div>`;}
+function ctxFor(screen){const r=role();const isRoot=r&&ROOTS[r].includes(screen);return{back:S.stack.length>0&&!(isRoot&&S.stack.length===0),nav:isRoot};}
+function render(scrollTop){
+  const prev=phone.querySelector('.content');const y=prev&&!scrollTop?prev.scrollTop:0;
+  const fn=SCREENS[S.screen]||SCREENS.login;
+  phone.innerHTML=statusbar()+`<div class="screen">${fn(S.params,ctxFor(S.screen))}</div>`+sheetHTML()+(S.toast?`<div class="toast">${I('check')}${esc(S.toast)}</div>`:'');
+  const c=phone.querySelector('.content');if(c)c.scrollTop=y;
+  document.getElementById('tbProto').innerHTML=I('phone')+'Prototype';
+  document.getElementById('tbGal').innerHTML=I('grid')+'Semua Layar (untuk Figma)';
+  document.getElementById('tbReset').innerHTML=I('refresh')+'Reset Demo';
+}
+
+/* ================= ACTIONS ================= */
+function notify(role,text,goTo){DB.notifs.push({id:'n'+Date.now()+Math.random().toString(36).slice(2,5),role,text,time:TODAY,read:false,go:goTo});}
+const A={
+  back,
+  pickRole:k=>{S.loginRole=k;render();},
+  login:()=>{DB.session=S.loginRole;save();S.stack=[];go(USERS[S.loginRole].home,{},{reset:1});},
+  logout:()=>{DB.session=null;save();S.stack=[];S.screen='login';S.params={};S.sheet=null;render(true);},
+  resetDemo:async()=>{try{await api('/api/reset',{});}catch(e){toast('Gagal reset: '+e.message);return;}await refresh();S.checks={};S.form=null;if(document.body.classList.contains('gal'))renderGallery();S.stack=[];S.screen=DB.session?USERS[DB.session].home:'login';S.params={};render(true);toast('Data demo dikembalikan ke kondisi awal');},
+  share:()=>toast('Tautan kampanye disalin (simulasi)'),
+  demoOnly:()=>toast('Segera hadir'),
+  donate:()=>toast('Pembayaran donasi akan segera hadir'),
+  pimg:i=>{S.params={...S.params,i:Number(i)};render();},
+  zoom:a=>{const[id,i]=a.split('|');S.sheet={type:'zoom',id,i:Number(i)};render();},
+  closeSheet:()=>{S.sheet=null;render();},
+  readAll:async()=>{await api('/api/notifs/read',{role:role()}).catch(()=>{});await refresh();render();},
+  openNotif:id=>{const n=DB.notifs.find(x=>x.id===id);n.read=true;api('/api/notifs/read',{id}).catch(()=>{});go(n.go[0],n.go[1]);},
+  sampleProof:()=>{S.form.proofs=S.form.editingId==='L5'?['struk-perahu','serah']:['obat','struk3'];S.form.errors.proofs=null;S.ocrState='idle';render();},
+  rmProof:k=>{S.form.proofs.splice(Number(k),1);if(!S.form.proofs.length){S.ocrState='idle';}render();},
+  togglePrivacy:()=>{S.form.privacy=!S.form.privacy;S.form.errors.privacy=null;render();},
+  rerunOcr:()=>{S.ocrState='idle';A.runOcr();},
+  runOcr:async()=>{
+    const F=S.form;
+    if(!F.proofs.length){toast('Tambahkan foto struk terlebih dahulu');return;}
+    const real=F.proofs.filter(p=>p.startsWith('data:')||p.startsWith('/uploads/'));
+    if(CONFIG.ocrEnabled&&real.length){
+      S.ocrState='loading';render();
+      const t0=Date.now();const tick=setInterval(()=>{const el=document.getElementById('ocrTimer');if(el)el.textContent=Math.round((Date.now()-t0)/1000)+' dtk';else clearInterval(tick);},500);
+      try{
+        const d=await api('/api/ocr',{images:real});clearInterval(tick);
+        if(!d.adalah_struk||!d.total){S.ocrState='idle';if(S.screen==='p_form')render();toast('Struk belum terbaca jelas. Unggah foto struk yang lebih jelas atau isi manual.');return;}
+        F.amount=Math.round(d.total);if(d.tanggal&&/^\d{4}-\d{2}-\d{2}$/.test(d.tanggal))F.date=d.tanggal;if(d.toko)F.store=d.toko;
+        if(d.kategori&&CATS[d.kategori])F.cat=d.kategori;if(!F.desc&&d.ringkasan)F.desc=d.ringkasan;
+        F.ocr=Math.round(d.total);F.ocrItems=(d.items||[]).slice(0,15);F.ocrSource='gemini';F.ocrConf=d.keyakinan??null;F.ocrNote=d.catatan||'';F.errors={};S.ocrState='done';
+      }catch(e){clearInterval(tick);console.warn('OCR',e.message);S.ocrState='idle';toast('Struk belum bisa dibaca otomatis. Silakan isi manual.');}
+      if(S.screen==='p_form')render();return;
+    }
+    if(F.proofs.join()==='struk-buram'){toast('Struk buram, tidak terbaca. Unggah foto struk yang lebih jelas.');return;}
+    if(real.length&&!CONFIG.ocrEnabled){toast('Pembacaan otomatis belum aktif. Silakan isi data manual.');return;}
+    S.ocrState='loading';render();
+    setTimeout(()=>{
+      const preset=F.editingId==='L5'?{amount:8e6,date:'2026-12-02',store:'Koperasi Nelayan Bahari',cat:'evakuasi',items:[{nama:'Sewa perahu karet (2 unit x 4 hari)',qty:8,harga:6400000},{nama:'Bahan bakar perahu',qty:1,harga:1600000}]}
+        :{amount:15750000,date:'2026-12-05',store:'Apotek Sehat Sentosa',cat:'kesehatan',desc:'Pembelian obat-obatan, vitamin, dan perlengkapan P3K untuk posko kesehatan pengungsian.',items:[{nama:'Obat demam & diare',qty:300,harga:7500000},{nama:'Vitamin anak & dewasa',qty:250,harga:5250000},{nama:'Paket P3K',qty:30,harga:3000000}]};
+      F.amount=preset.amount;F.date=preset.date;F.store=preset.store;if(!F.cat)F.cat=preset.cat;if(!F.desc&&preset.desc)F.desc=preset.desc;
+      F.ocr=preset.amount;F.ocrItems=preset.items;F.ocrSource='simulasi';F.ocrConf=null;F.ocrNote='';F.errors={};S.ocrState='done';
+      if(S.screen==='p_form')render();
+    },1200);
+  },
+  submitReport:async()=>{
+    const F=S.form;const e={};
+    if(!F.proofs.length)e.proofs='Unggah minimal 1 bukti transaksi.';
+    if(!F.cat)e.cat=1;if(!F.amount||Number(F.amount)<=0)e.amount=1;if(!F.date)e.date=1;if(!F.desc||F.desc.trim().length<10)e.desc=1;
+    if(!F.privacy)e.privacy='Konfirmasi bahwa privasi penerima manfaat sudah dilindungi.';
+    F.errors=e;
+    if(Object.keys(e).length){render();toast('Lengkapi data yang wajib diisi');return;}
+    if(S.sending)return;S.sending=true;toast('Mengirim laporan…');
+    let r;
+    try{r=await api('/api/reports',{editingId:F.editingId,cat:F.cat,amount:Number(F.amount),date:F.date,store:F.store,desc:F.desc,proofs:F.proofs,ocr:F.ocr,ocrItems:F.ocrItems,ocrSource:F.ocrSource,ocrConf:F.ocrConf,ocrNote:F.ocrNote,privacy:F.privacy});}
+    catch(err){S.sending=false;toast('Gagal mengirim: '+err.message);return;}
+    S.sending=false;await refresh();
+    const wasEdit=!!F.editingId;S.form=null;S.stack=[];S.screen='p_home';S.params={};
+    go('p_report',{id:r.id});toast(wasEdit?'Laporan revisi terkirim ke Tim Verifikasi':'Laporan terkirim ke Tim Verifikasi');
+  },
+  toggleCheck:a=>{const[id,k]=a.split('|');const arr=S.checks[id]||(S.checks[id]=[]);const n=Number(k);const i=arr.indexOf(n);i>=0?arr.splice(i,1):arr.push(n);render();},
+  openVerify:id=>{if((S.checks[id]||[]).length<CHECKS.length){toast('Centang semua poin pemeriksaan dulu');return;}S.sheet={type:'verify',id};render();},
+  openRevise:id=>{S.sheet={type:'revise',id,note:''};render();},
+  addReason:t=>{const ta=document.getElementById('revNote');const cur=ta.value.trim();S.sheet.note=(cur?cur+(/[.]$/.test(cur)?' ':'. '):'')+t+'.';render();},
+  doRevise:async id=>{const note=document.getElementById('revNote').value.trim();if(note.length<5){toast('Tulis catatan revisi terlebih dahulu');return;}
+    try{await api(`/api/reports/${id}/revise`,{note});}catch(e){toast('Gagal: '+e.message);return;}
+    await refresh();S.sheet=null;render();toast('Permintaan revisi dikirim ke penggalang dana');},
+  doVerify:async id=>{try{await api(`/api/reports/${id}/verify`,{});}catch(e){toast('Gagal: '+e.message);return;}
+    await refresh();S.sheet=null;render();toast('Laporan terverifikasi · dashboard pengguna diperbarui');},
+  viewProto:()=>{document.body.classList.remove('gal');tbState();},
+  viewGallery:()=>{document.body.classList.add('gal');renderGallery();tbState();window.scrollTo(0,0);}
+};
+function tbState(){const g=document.body.classList.contains('gal');document.getElementById('tbProto').classList.toggle('on',!g);document.getElementById('tbGal').classList.toggle('on',g);}
+
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-act],[data-go],[data-nav]');
+  if(!t)return;
+  if(t.closest('.gallery'))return;
+  if(t.dataset.act==='closeSheet'&&ev.target.closest('[data-stop]')&&!ev.target.closest('button[data-act="closeSheet"]'))return;
+  if(t.dataset.nav){go(t.dataset.nav,{},{reset:1});return;}
+  if(t.dataset.go){const p=t.dataset.p?JSON.parse(t.dataset.p):{};if(t.dataset.replace){S.params=p;if(S.screen!==t.dataset.go){go(t.dataset.go,p,{replace:1});}else render(true);}else go(t.dataset.go,p);return;}
+  const fn=A[t.dataset.act];if(fn){ev.preventDefault();fn(t.dataset.arg);}
+});
+document.addEventListener('input',ev=>{
+  const f=ev.target.dataset.field;if(!f||!S.form)return;
+  if(f==='amount'){const d=ev.target.value.replace(/\D/g,'').slice(0,12);S.form.amount=d===''?'':Number(d);ev.target.value=d?'Rp '+Number(d).toLocaleString('id-ID'):'';}
+  else S.form[f]=ev.target.value;
+  if(S.form.errors)S.form.errors[f]=null;ev.target.classList.remove('err');
+});
+document.addEventListener('change',ev=>{
+  if(ev.target.dataset.field==='cat'){S.form.cat=ev.target.value;}
+  if(ev.target.dataset.field==='amount'||ev.target.dataset.field==='date'){render();}
+  if(ev.target.dataset.file){
+    const files=[...ev.target.files].slice(0,6-S.form.proofs.length);
+    Promise.all(files.map(compress)).then(list=>{S.form.proofs.push(...list.filter(Boolean));S.form.errors.proofs=null;S.ocrState='idle';render();if(CONFIG.ocrEnabled&&S.form.ocr==null)A.runOcr();});
+  }
+});
+function compress(file){return new Promise(res=>{const fr=new FileReader();fr.onload=()=>{const img=new Image();img.onload=()=>{const m=900,s=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',0.72));};img.onerror=()=>res(null);img.src=fr.result;};fr.onerror=()=>res(null);fr.readAsDataURL(file);});}
+
+/* ================= GALLERY (semua layar untuk impor Figma) ================= */
+function renderGallery(){
+  const keepLR=S.loginRole;S.loginRole='donatur';const keep={session:DB.session,form:S.form,ocr:S.ocrState,checks:S.checks,stack:S.stack,params:S.params,screen:S.screen};
+  const groups=[
+    ['Masuk','Menu pilih peran (simulasi login)',[['login',null,{},'Pilih Peran']]],
+    ['Alur Pengguna (donatur & calon donatur)','Melihat kampanye dan memantau penggunaan dana',[['u_home','donatur',{},'Beranda · PB-09'],['d_home','donatur',{},'Detail Kampanye · PB-01'],['d_trans','donatur',{tab:'ringkasan'},'Dashboard Transparansi · PB-01, PB-08'],['d_trans','donatur',{tab:'timeline'},'Timeline · PB-02'],['d_trans','donatur',{tab:'rincian'},'Rincian · PB-03'],['d_proof','donatur',{id:'L3'},'Detail Bukti · PB-03, PB-05'],['notif','donatur',{},'Inbox · PB-06']]],
+    ['Alur Penggalang Dana','Melaporkan penggunaan dana dan menindaklanjuti revisi',[['p_home','penggalang',{},'Beranda Penggalang · PB-07'],['p_form','penggalang',{},'Form Unggah Bukti · PB-04',f=>{S.form=newForm();S.form.proofs=['obat','struk3'];S.form.amount=15750000;S.form.date='2026-12-05';S.form.store='Apotek Sehat Sentosa';S.form.cat='kesehatan';S.form.ocr=15750000;S.form.desc='Pembelian obat-obatan, vitamin, dan perlengkapan P3K untuk posko kesehatan pengungsian.';S.form.privacy=true;S.ocrState='done';}],['p_report','penggalang',{id:'L5'},'Status Laporan Revisi · PB-05'],['p_form','penggalang',{id:'L5'},'Perbaiki Laporan',()=>{S.form=newForm('L5');S.ocrState='idle';}],['p_report','penggalang',{id:'L4'},'Status Laporan · Menunggu']]],
+    ['Alur Tim Verifikasi','Memeriksa, memverifikasi, atau meminta revisi laporan',[['v_list','verifikator',{tab:'pending'},'Antrean Laporan · PB-05'],['v_review','verifikator',{id:'L4'},'Periksa Laporan · US-05',()=>{S.checks={L4:[0,1]};}],['v_review','verifikator',{id:'L5'},'Laporan Perlu Revisi'],['v_review','verifikator',{id:'L3'},'Laporan Terverifikasi']]]
+  ];
+  let n=0;
+  const html=groups.map(([t,d,items])=>`<section class="g-group"><h2>${t}</h2><p>${d}</p><div class="g-grid">${items.map(([scr,rl,prm,label,prep])=>{
+    n++;DB.session=rl;S.stack=[];S.params=prm;S.screen=scr;S.form=null;S.checks={};if(prep)prep();
+    const isRoot=rl&&ROOTS[rl].includes(scr)&&!(scr==='p_form'&&prm.id);
+    const body=SCREENS[scr](prm,{back:!isRoot&&scr!=='login',nav:isRoot});
+    return `<div class="g-item"><div class="g-label"><i>${n}</i>${label}</div><div class="phone">${statusbar()}<div class="screen">${body}</div></div></div>`;}).join('')}</div></section>`).join('');
+  S.loginRole=keepLR;DB.session=keep.session;S.form=keep.form;S.ocrState=keep.ocr;S.checks=keep.checks;S.stack=keep.stack;S.params=keep.params;S.screen=keep.screen;
+  document.getElementById('gallery').innerHTML=`<div class="g-group" style="margin-top:8px"><h2 style="font-size:24px">Kitabisa · Fitur Transparansi Dana — ${n} layar</h2><p>Mode tampilan statis untuk diimpor ke Figma (html.to.design). Interaksi tetap di mode Prototype.</p></div>`+html;
+}
+
+/* ================= INIT ================= */
+if(DB.session){S.screen=USERS[DB.session].home;}
+render(true);tbState();
+(async()=>{
+  try{CONFIG=await api('/api/config');TODAY=CONFIG.today||TODAY;}catch(e){SERVER_OK=false;}
+  await refresh();
+  if(!SERVER_OK)toast('Tidak dapat terhubung ke server. Coba muat ulang halaman.');
+  if(/view=all/.test(location.search+location.hash)){document.body.classList.add('gal');renderGallery();}
+  render(true);
+  let seen=new Set(DB.notifs.map(n=>n.id));
+  setInterval(async()=>{
+    const ch=await refresh();
+    const fresh=DB.notifs.filter(n=>!seen.has(n.id));fresh.forEach(n=>seen.add(n.id));
+    const mineN=fresh.filter(n=>n.role===role()&&!n.read);
+    if(mineN.length){S.toast='🔔 '+mineN[mineN.length-1].text;clearTimeout(toast.t);toast.t=setTimeout(()=>{S.toast=null;render();},4500);render();}
+    const typing=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    if(ch&&S.screen!=='p_form'&&!S.sheet&&!typing)render();
+  },4000);
+})();
+</script>
+</body>
+</html>
