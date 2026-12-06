@@ -14,10 +14,38 @@ const BASE = (process.env.GEMINI_BASE_URL || 'https://generativelanguage.googlea
 const FALLBACK_MODELS = [MODEL, 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-2.5-flash']
   .filter((m, i, a) => m && a.indexOf(m) === i);
 
-const DATA_DIR = path.join(__dirname, 'data');
+// ---------- penyimpanan ----------
+// Lokal: file di folder data/. Online (Vercel): Upstash Redis (KV) bila tersedia, jika tidak folder sementara /tmp.
+const IS_VERCEL = !!process.env.VERCEL;
+const DATA_DIR = IS_VERCEL ? path.join(os.tmpdir(), 'kitabisa-data') : path.join(__dirname, 'data');
 const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
-fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+const REDIS_URL = (process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/$/, '');
+const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
+const USE_REDIS = !!(REDIS_URL && REDIS_TOKEN);
+if (!USE_REDIS) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+async function redis(cmd) {
+  const r = await fetch(REDIS_URL, { method: 'POST', headers: { Authorization: 'Bearer ' + REDIS_TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) });
+  const j = await r.json().catch(() => ({ error: 'HTTP ' + r.status }));
+  if (j.error) throw new Error('Penyimpanan: ' + j.error);
+  return j.result;
+}
+const store = {
+  async getDb() {
+    if (USE_REDIS) { const v = await redis(['GET', 'kb:db']); return v ? JSON.parse(v) : null; }
+    try { return JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); } catch (e) { return null; }
+  },
+  async setDb(d) { const s = JSON.stringify(d); if (USE_REDIS) await redis(['SET', 'kb:db', s]); else fs.writeFileSync(DB_FILE, s); },
+  async putImg(name, buf) { if (USE_REDIS) await redis(['SET', 'kb:img:' + name, buf.toString('base64')]); else fs.writeFileSync(path.join(UPLOAD_DIR, name), buf); },
+  async getImg(name) {
+    if (USE_REDIS) { const v = await redis(['GET', 'kb:img:' + name]); return v ? Buffer.from(v, 'base64') : null; }
+    const f = path.join(UPLOAD_DIR, name); return fs.existsSync(f) ? fs.readFileSync(f) : null;
+  },
+  async delImgs(names) {
+    if (USE_REDIS) { if (names.length) await redis(['DEL', ...names.map(n => 'kb:img:' + n)]); }
+    else for (const f of fs.readdirSync(UPLOAD_DIR)) fs.unlinkSync(path.join(UPLOAD_DIR, f));
+  }
+};
 
 // ---------- tanggal (WIB) ----------
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
@@ -51,31 +79,25 @@ function seed() {
   };
 }
 
-// ---------- penyimpanan (file JSON) ----------
 let db;
-function loadDb() {
-  try { db = JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); if (!db.reports) throw 0; }
-  catch (e) { db = seed(); saveDb(); }
-}
-function saveDb() { db.version = (db.version || 0) + 1; fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 1)); }
-loadDb();
+async function loadDb() { db = await store.getDb(); if (!db || !db.reports) { db = seed(); await store.setDb(db); } return db; }
+async function saveDb() { db.version = (db.version || 0) + 1; await store.setDb(db); }
 const notify = (role, text, go) => db.notifs.push({ id: 'n' + Date.now() + Math.random().toString(36).slice(2, 5), role, text, time: today(), read: false, go });
 
-function saveProof(p, id, i) {
-  if (typeof p !== 'string' || !p.startsWith('data:image/')) return p; // contoh ilustrasi atau file yang sudah tersimpan
+async function saveProof(p, id, i) {
+  if (typeof p !== 'string' || !p.startsWith('data:image/')) return p; // ilustrasi contoh atau file yang sudah tersimpan
   const m = p.match(/^data:image\/(png|jpe?g|webp);base64,(.+)$/);
   if (!m) return null;
   const ext = m[1] === 'png' ? 'png' : m[1] === 'webp' ? 'webp' : 'jpg';
   const buf = Buffer.from(m[2], 'base64');
   const name = `${id}-${Date.now()}-${i}.${ext}`;
-  fs.writeFileSync(path.join(UPLOAD_DIR, name), buf);
+  await store.putImg(name, buf);
+  db.images = db.images || []; db.images.push(name);
+  db.imgHashes = db.imgHashes || {}; db.imgHashes[name] = crypto.createHash('sha1').update(buf).digest('hex');
   return '/uploads/' + name;
 }
 function proofHashes(proofs) {
-  return proofs.filter(p => typeof p === 'string' && p.startsWith('/uploads/')).map(p => {
-    const f = path.join(UPLOAD_DIR, path.basename(p));
-    return fs.existsSync(f) ? crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex') : null;
-  }).filter(Boolean);
+  return proofs.filter(p => typeof p === 'string' && p.startsWith('/uploads/')).map(p => (db.imgHashes || {})[path.basename(p)]).filter(Boolean);
 }
 function findDuplicates(r) {
   const mine = new Set(r.hashes || []);
@@ -165,15 +187,14 @@ async function readReceipt(images) {
   throw new Error('Semua model Gemini gagal. Terakhir: ' + lastErr);
 }
 
-function imageFromProof(p) {
+async function imageFromProof(p) {
   if (typeof p !== 'string') return null;
-  let m = p.match(/^data:(image\/(?:png|jpe?g|webp));base64,(.+)$/);
+  const m = p.match(/^data:(image\/(?:png|jpe?g|webp));base64,(.+)$/);
   if (m) return { mime: m[1], data: m[2] };
   if (p.startsWith('/uploads/')) {
-    const f = path.join(UPLOAD_DIR, path.basename(p));
-    if (!fs.existsSync(f)) return null;
-    const ext = path.extname(f).slice(1).toLowerCase();
-    return { mime: ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg', data: fs.readFileSync(f).toString('base64') };
+    const name = path.basename(p); const buf = await store.getImg(name); if (!buf) return null;
+    const ext = path.extname(name).slice(1).toLowerCase();
+    return { mime: ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg', data: buf.toString('base64') };
   }
   return null;
 }
@@ -181,15 +202,23 @@ function imageFromProof(p) {
 // ---------- API ----------
 const app = express();
 app.use(express.json({ limit: '30mb' }));
-app.use('/uploads', express.static(UPLOAD_DIR));
 app.use(express.static(path.join(__dirname, 'public')));
+app.get('/uploads/:name', async (req, res) => {
+  try {
+    const name = path.basename(req.params.name); const buf = await store.getImg(name);
+    if (!buf) return res.status(404).end();
+    res.type(path.extname(name)).set('Cache-Control', 'public, max-age=31536000, immutable').send(buf);
+  } catch (e) { res.status(500).end(); }
+});
+// muat data terbaru di setiap permintaan API (aman untuk serverless)
+app.use('/api', async (req, res, next) => { try { await loadDb(); next(); } catch (e) { console.error(e); res.status(500).json({ error: 'Penyimpanan tidak dapat diakses' }); } });
 
-app.get('/api/config', (req, res) => res.json({ ocrEnabled: !!API_KEY, model: MODEL, today: today() }));
+app.get('/api/config', (req, res) => res.json({ ocrEnabled: !!API_KEY, model: MODEL, today: today(), storage: USE_REDIS ? 'redis' : (IS_VERCEL ? 'sementara' : 'file') }));
 app.get('/api/state', (req, res) => res.json({ reports: db.reports, notifs: db.notifs, version: db.version, today: today() }));
 
 app.post('/api/ocr', async (req, res) => {
   if (!API_KEY) return res.status(400).json({ error: 'GEMINI_API_KEY belum diisi di file .env' });
-  const imgs = (req.body.images || []).map(imageFromProof).filter(Boolean).slice(0, 4);
+  const imgs = (await Promise.all((req.body.images || []).slice(0, 4).map(imageFromProof))).filter(Boolean);
   if (!imgs.length) return res.status(400).json({ error: 'Tidak ada foto yang bisa dibaca. Unggah foto struk asli (bukan gambar contoh).' });
   try {
     const t0 = Date.now();
@@ -199,56 +228,58 @@ app.post('/api/ocr', async (req, res) => {
   } catch (e) { console.error('[Gemini]', e.message); res.status(502).json({ error: e.message }); }
 });
 
-app.post('/api/reports', (req, res) => {
+app.post('/api/reports', async (req, res) => {
   const b = req.body;
   if (!b.cat || !(b.amount > 0) || !b.date || !b.desc || !(b.proofs || []).length) return res.status(400).json({ error: 'Data laporan belum lengkap' });
   let title = b.desc.split(/[.(,]/)[0].trim(); if (title.length > 50) title = title.slice(0, 50).replace(/\s+\S*$/, '') + '…';
   let r = b.editingId && db.reports.find(x => x.id === b.editingId);
   const id = r ? r.id : 'L' + Date.now().toString().slice(-6);
-  const proofs = b.proofs.map((p, i) => saveProof(p, id, i)).filter(Boolean);
+  const proofs = (await Promise.all(b.proofs.map((p, i) => saveProof(p, id, i)))).filter(Boolean);
   const fields = { cat: b.cat, amount: Number(b.amount), date: b.date, store: b.store || '', desc: b.desc, proofs, ocr: b.ocr ?? null, ocrItems: b.ocrItems || [], ocrSource: b.ocrSource || null, ocrConf: b.ocrConf ?? null, ocrNote: b.ocrNote || '', privacy: !!b.privacy, status: 'pending', submitted: today(), processed: null, note: '' };
   if (r) Object.assign(r, fields);
   else { r = { id, campaign: 'c1', title, ...fields }; db.reports.push(r); }
   r.hashes = proofHashes(r.proofs);
   r.dupOf = findDuplicates(r);
   notify('verifikator', `Laporan ${b.editingId ? 'revisi' : 'baru'} masuk: ${r.title} – ${rp(r.amount)}`, ['v_review', { id: r.id }]);
-  saveDb();
+  await saveDb();
   res.json(r);
 });
 
-app.post('/api/reports/:id/verify', (req, res) => {
+app.post('/api/reports/:id/verify', async (req, res) => {
   const r = db.reports.find(x => x.id === req.params.id); if (!r) return res.status(404).json({ error: 'Laporan tidak ditemukan' });
   Object.assign(r, { status: 'verified', processed: today(), note: 'Bukti valid, sesuai nominal, dan digunakan untuk tujuan kampanye.' });
   notify('donatur', `Penggunaan dana baru terverifikasi: ${r.title} – ${rp(r.amount)}`, ['d_proof', { id: r.id }]);
   notify('penggalang', `Laporan "${r.title}" telah diverifikasi.`, ['p_report', { id: r.id }]);
-  saveDb(); res.json(r);
+  await saveDb(); res.json(r);
 });
 
-app.post('/api/reports/:id/revise', (req, res) => {
+app.post('/api/reports/:id/revise', async (req, res) => {
   const r = db.reports.find(x => x.id === req.params.id); if (!r) return res.status(404).json({ error: 'Laporan tidak ditemukan' });
   const note = String(req.body.note || '').trim(); if (note.length < 5) return res.status(400).json({ error: 'Catatan revisi terlalu pendek' });
   Object.assign(r, { status: 'revision', processed: today(), note });
   notify('penggalang', `Laporan "${r.title}" perlu direvisi. Lihat catatan Tim Verifikasi.`, ['p_report', { id: r.id }]);
-  saveDb(); res.json(r);
+  await saveDb(); res.json(r);
 });
 
-app.post('/api/notifs/read', (req, res) => {
+app.post('/api/notifs/read', async (req, res) => {
   const { id, role } = req.body;
   db.notifs.forEach(n => { if ((id && n.id === id) || (role && n.role === role)) n.read = true; });
-  saveDb(); res.json({ ok: true });
+  await saveDb(); res.json({ ok: true });
 });
 
-app.post('/api/reset', (req, res) => {
-  db = seed(); saveDb();
-  for (const f of fs.readdirSync(UPLOAD_DIR)) fs.unlinkSync(path.join(UPLOAD_DIR, f));
+app.post('/api/reset', async (req, res) => {
+  try { await store.delImgs(db.images || []); } catch (e) { console.warn('hapus foto:', e.message); }
+  const v = db.version || 0; db = seed(); db.version = v; await saveDb();
   res.json({ ok: true });
 });
 
-app.listen(PORT, '0.0.0.0', () => {
+module.exports = app;
+if (require.main === module) app.listen(PORT, '0.0.0.0', () => {
   console.log('\n  Kitabisa – Prototype Transparansi Dana');
   console.log(`  Buka di laptop : http://localhost:${PORT}`);
   for (const nets of Object.values(os.networkInterfaces())) for (const n of nets || [])
     if (n.family === 'IPv4' && !n.internal) console.log(`  Buka di HP (WiFi sama): http://${n.address}:${PORT}`);
+  console.log('  Penyimpanan    : ' + (USE_REDIS ? 'Upstash Redis' : 'file lokal (folder data/)'));
   console.log(API_KEY ? `  Baca struk otomatis: aktif (model ${MODEL})` : '  Baca struk: MODE SIMULASI (GEMINI_API_KEY belum diisi di .env)');
   console.log('');
 });

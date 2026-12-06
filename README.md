@@ -48,3 +48,14 @@ data/uploads/      foto bukti yang diunggah
 - Jika model di `GEMINI_MODEL` tidak tersedia atau kuota habis, server otomatis mencoba model Gemini lain.
 - Paket gratis Gemini API dapat memakai data yang dikirim untuk peningkatan produk Google — **gunakan struk contoh/dummy**, bukan struk berisi data pribadi.
 - Setelah demo selesai, hapus atau nonaktifkan API key di https://aistudio.google.com/apikey.
+
+## Online-kan dengan Vercel (gratis)
+Repo ini sudah berisi `vercel.json` dan `api/index.js`, jadi bisa langsung di-deploy ke Vercel.
+1. Vercel → **Add New → Project** → import repo ini → **Deploy** (Framework: *Other*, tanpa build command).
+2. **Settings → Environment Variables** → tambahkan `GEMINI_API_KEY` (dan opsional `GEMINI_MODEL`).
+3. **Storage → Create Database → Upstash for Redis** (paket Free) → **Connect** ke project ini.
+   Ini menyimpan laporan & foto secara online sehingga semua perangkat melihat data yang sama.
+4. **Deployments → Redeploy** (atau push commit baru) agar variabel baru terbaca.
+
+Tanpa langkah 3 aplikasi tetap jalan, tetapi data hanya sementara dan bisa berbeda antar perangkat.
+
