@@ -227,6 +227,9 @@ textarea.inp{height:92px;padding:12px 14px;resize:none;line-height:1.45}
 @keyframes su{from{transform:translateY(40px);opacity:.4}}
 .toast{position:absolute;left:16px;right:16px;bottom:96px;background:#13233A;color:#fff;padding:13px 16px;border-radius:14px;font-size:13.5px;font-weight:500;display:flex;gap:10px;align-items:center;z-index:30;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);animation:su .25s}
 .toast svg.i{color:#5EE29A}
+.toast .tg{flex:1}.toast .tundo{color:#8FD3FF;font-weight:700;font-size:13.5px;background:none;border:0;padding:0 0 0 8px;white-space:nowrap;cursor:pointer}
+.sumrow{display:flex;justify-content:space-between;gap:12px;font-size:13px;padding:7px 0;border-bottom:1px dashed var(--line)}.sumrow:last-child{border-bottom:0}.sumrow span{color:var(--mute,#6B7A90)}.sumrow b{text-align:right}
+.autosave{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--green);margin-top:10px}.autosave svg.i{width:14px;height:14px}
 .empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:13.5px}
 .empty .ico{margin:0 auto 10px;width:56px;height:56px;border-radius:18px}
 
@@ -511,7 +514,12 @@ const unread=role=>DB.notifs.filter(n=>n.role===role&&!n.read).length;
 function catIco(cat){const c=CATS[cat]||CATS.logistik;return `<div class="ico">${I(c.icon)}</div>`;}
 
 /* ================= STATE / NAV ================= */
-const S={screen:'login',params:{},stack:[],sheet:null,toast:null,loginRole:'donatur',form:null,checks:{},ocrState:'idle'};
+const S={screen:'login',params:{},stack:[],sheet:null,toast:null,loginRole:'donatur',form:null,checks:{},ocrState:'idle',draft:null};
+const MON=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const nowHM=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+'.'+String(d.getMinutes()).padStart(2,'0');};
+const nowLong=()=>{const d=new Date();return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()+', '+nowHM();};
+function saveDraft(){try{if(S.draft)localStorage.setItem('kb_draft',JSON.stringify(S.draft));else localStorage.removeItem('kb_draft');}catch(e){}}
+try{const d=localStorage.getItem('kb_draft');if(d)S.draft=JSON.parse(d);}catch(e){}
 const ROOTS={donatur:['u_home','u_trans','notif','akun'],penggalang:['p_home','p_form','notif','akun'],verifikator:['v_list','notif','akun']};
 function role(){return DB.session;}
 function go(screen,params={},opts={}){
@@ -523,7 +531,8 @@ function go(screen,params={},opts={}){
   render(true);
 }
 function back(){const p=S.stack.pop();if(p){S.screen=p[0];S.params=p[1];}else{S.screen=USERS[role()]?.home||'login';S.params={};}S.sheet=null;render(true);}
-function toast(msg){S.toast=msg;render();clearTimeout(toast.t);toast.t=setTimeout(()=>{S.toast=null;render();},2600);}
+const snack=(msg,undo)=>`<div class="toast">${I('check')}<span class="tg">${esc(msg)}</span>${undo?`<button class="tundo" data-act="undoDecision">Batalkan</button>`:''}</div>`;
+function toast(msg){S.toastUndo=0;S.toast=msg;render();clearTimeout(toast.t);toast.t=setTimeout(()=>{S.toast=null;render();},2600);}
 function newForm(id){
   const r=id&&R(id);
   if(r)return{key:id,editingId:id,cat:r.cat,amount:r.amount,date:r.date,store:r.store,desc:r.desc,proofs:[...r.proofs],ocr:r.ocr,ocrItems:r.ocrItems||[],ocrSource:r.ocrSource||null,ocrConf:r.ocrConf??null,ocrNote:r.ocrNote||'',privacy:r.privacy,errors:{}};
@@ -792,6 +801,7 @@ SCREENS.p_home=(p,ctx)=>{
   const left=Math.ceil((new Date(CAMPAIGN.deadline)-new Date(TODAY))/864e5);
   return appbar({brand:1,backBtn:ctx.back,right:bellBtn()})+`<div class="content">
     <div class="sm">Halo,</div><div class="h1">${USERS.penggalang.name}</div>
+    ${S.draft?`<button class="card pad row mt12" style="width:100%;text-align:left;border:1.5px solid #BFE3F7" data-act="resumeDraft"><div class="ico">${I('edit')}</div><div class="grow"><div class="xs b" style="color:var(--blue-d);letter-spacing:.4px">DRAF LAPORAN</div><div class="h3" style="margin-top:2px">${S.draft.cat&&CATS[S.draft.cat]?CATS[S.draft.cat].label:'Laporan belum selesai'}${S.draft.amount?' · '+rp(Number(S.draft.amount)):''}</div><div class="xs" style="margin-top:3px">Tersimpan otomatis ${esc(S.draft.savedAt||'')} · ${S.draft.proofs.length} bukti</div></div><span class="chip on">Lanjutkan</span></button>`:''}
     <div class="sec-title" style="margin-top:14px"><div class="h2">Kampanye Saya</div></div>
     ${campaignMini()}
     <div class="card pad mt8"><div class="row between sm"><span>Dicairkan ke rekening Anda</span><b style="color:var(--ink)">${rp(st.disbursed)}</b></div>
@@ -821,9 +831,11 @@ SCREENS.p_form=(p,ctx)=>{
     ${F.ocrNote?`<div class="xs mt8" style="color:var(--amber)">${esc(F.ocrNote)}</div>`:''}
     ${ocr==='done'?`<button class="link mt8" data-act="rerunOcr">${I('refresh')}Baca ulang</button>`:''}`:''}</div>`;
   const amt=F.amount===''?'':Number(F.amount).toLocaleString('id-ID');
+  const hasData=!isRev&&(F.proofs.length||F.amount!==''||F.desc);
   return appbar({title:isRev?'Perbaiki Laporan':'Unggah Bukti Penggunaan',backBtn:ctx.back||isRev})+`<div class="content">
     ${isRev&&r.status==='revision'?`<div class="note r">${I('alert')}<div><b>Catatan Tim Verifikasi</b>${esc(r.note)}</div></div>`:
     `<div class="banner">${`<div class="bn-ico">${I('upload')}</div>`}<div><div class="h3">Laporkan penggunaan dana</div><div class="xs" style="margin-top:2px;line-height:1.45">Lengkapi dengan bukti yang jelas agar cepat diverifikasi.</div></div></div>`}
+    ${hasData?`<div class="autosave">${I('check')}Draf tersimpan otomatis · ${nowHM()}</div>`:''}
     <div class="mt12">${campaignMini()}</div>
     <div class="h2 mt20">Bukti Transaksi <em style="color:#E53935;font-style:normal">*</em></div>
     <label class="drop mt8">
@@ -859,6 +871,7 @@ SCREENS.p_report=(p,ctx)=>{
     <div class="card pad"><div class="row">${catIco(r.cat)}<div class="grow"><div class="h3">${esc(r.title)}</div><div class="xs" style="margin-top:3px">${fd(r.date)} · ${rp(r.amount)}</div></div></div><div class="mt12">${statusPill(s)}</div></div>
     <div class="card pad mt12"><div class="steps">${steps.map(([c,t,d])=>`<div class="step ${c}"><span class="sd">${I(c==='bad'?'x':c==='now'?'clock':'check')}</span><div><div class="st">${t}</div><div class="xs">${d}</div></div></div>`).join('')}</div></div>
     ${s==='revision'?`<div class="note r mt12">${I('alert')}<div><b>Catatan Tim Verifikasi</b>${esc(r.note)}</div></div><button class="btn btn-primary mt12" data-go="p_form" data-p='{"id":"${r.id}"}'>${I('edit')}Perbaiki Laporan</button>`:''}
+    ${s==='pending'?`<div class="note mt12">${I('info')}<div><b>Ada yang salah?</b>Laporan masih bisa ditarik dan diubah selama belum mulai diperiksa Tim Verifikasi.</div></div><button class="btn btn-outline mt12" data-act="openWithdraw" data-arg="${r.id}">${I('edit')}Tarik &amp; Ubah Laporan</button>`:''}
     ${s==='verified'?`<div class="note g mt12">${I('shield')}<div><b>Hasil Verifikasi</b>${esc(r.note)}</div></div>`:''}
     <div class="sec-title"><div class="h2">Detail Laporan</div></div>
     <div class="card pad"><dl class="kv"><dt>Kategori</dt><dd>${CATS[r.cat].label}</dd><dt>Toko / Vendor</dt><dd>${esc(r.store)||'-'}</dd><dt>Deskripsi</dt><dd>${esc(r.desc)}</dd></dl>
@@ -928,6 +941,30 @@ function sheetHTML(){
       <div class="chips mt12" style="flex-wrap:wrap">${reasons.map(t=>`<button class="chip" data-act="addReason" data-arg="${esc(t)}">${I('plus')}${t}</button>`).join('')}</div>
       <div class="field"><label class="lb">Catatan revisi <em>*</em></label><textarea class="inp" id="revNote" placeholder="Jelaskan apa yang perlu diperbaiki">${esc(sh.note||'')}</textarea></div>
       <div class="btn-row mt16"><button class="btn btn-outline" data-act="closeSheet">Batal</button><button class="btn btn-primary" data-act="doRevise" data-arg="${sh.id}">${I('send')}Kirim</button></div></div></div>`;}
+  if(sh.type==='confirmSend'){const F=S.form;const st=stats();const left=Math.max(0,st.unreported-Number(F.amount||0));
+    return `<div class="overlay" data-act="closeSheet"><div class="sheet" data-stop="1"><div class="grab"></div>
+      <div class="ico" style="width:56px;height:56px;border-radius:18px;margin:4px auto 0">${I('send')}</div>
+      <div class="h2 mt12" style="text-align:center">Periksa sebelum mengirim</div>
+      <div class="sm mt8" style="text-align:center;line-height:1.5">Pastikan data di bawah sudah benar.</div>
+      <div class="card pad mt12" style="padding:6px 14px">
+        <div class="sumrow"><span>Kategori</span><b>${F.cat&&CATS[F.cat]?CATS[F.cat].label:'-'}</b></div>
+        <div class="sumrow"><span>Nominal</span><b style="color:var(--amt)">${rp(Number(F.amount))}</b></div>
+        <div class="sumrow"><span>Tanggal</span><b>${F.date?fd(F.date):'-'}</b></div>
+        <div class="sumrow"><span>Toko / Vendor</span><b>${esc(F.store)||'-'}</b></div>
+        <div class="sumrow"><span>Bukti terlampir</span><b>${F.proofs.length} foto</b></div>
+        <div class="sumrow"><span>Privasi penerima</span><b style="color:var(--green)">${F.privacy?'Wajah disamarkan':'-'}</b></div></div>
+      <div class="xs mt12" style="text-align:center;line-height:1.5">Setelah dikirim, laporan masih bisa ditarik selama belum diperiksa Tim Verifikasi.</div>
+      <div class="btn-row mt16"><button class="btn btn-outline" data-act="closeSheet">Periksa Lagi</button><button class="btn btn-primary" data-act="doSend">${I('send')}Kirim</button></div></div></div>`;}
+  if(sh.type==='withdraw'){const r=R(sh.id);return `<div class="overlay" data-act="closeSheet"><div class="sheet" data-stop="1"><div class="grab"></div>
+      <div class="ico a" style="width:56px;height:56px;border-radius:18px;margin:4px auto 0">${I('edit')}</div>
+      <div class="h2 mt12" style="text-align:center">Tarik laporan ini?</div>
+      <div class="sm mt8" style="text-align:center;line-height:1.5">"${esc(r.title)}" dikeluarkan dari antrean Tim Verifikasi dan kembali menjadi draf. Ubah datanya, lalu kirim lagi.</div>
+      <div class="btn-row mt20"><button class="btn btn-outline" data-act="closeSheet">Batal</button><button class="btn btn-primary" data-act="doWithdraw" data-arg="${r.id}">Ya, Tarik</button></div></div></div>`;}
+  if(sh.type==='leave'){return `<div class="overlay" data-act="closeSheet"><div class="sheet" data-stop="1"><div class="grab"></div>
+      <div class="ico" style="width:56px;height:56px;border-radius:18px;margin:4px auto 0">${I('edit')}</div>
+      <div class="h2 mt12" style="text-align:center">Keluar dari laporan?</div>
+      <div class="sm mt8" style="text-align:center;line-height:1.5">Isianmu sudah <b style="color:var(--green)">tersimpan otomatis sebagai draf</b>. Lanjutkan kapan saja dari Beranda.</div>
+      <div class="btn-row mt20"><button class="btn btn-outline" data-act="doLeave" data-arg="${sh.to||'p_home'}">Keluar</button><button class="btn btn-primary" data-act="closeSheet">Lanjut Mengisi</button></div></div></div>`;}
   if(sh.type==='verify'){const r=R(sh.id);return `<div class="overlay" data-act="closeSheet"><div class="sheet" data-stop="1"><div class="grab"></div>
       <div class="ico g" style="width:56px;height:56px;border-radius:18px;margin:4px auto 0">${I('shield')}</div>
       <div class="h2 mt12" style="text-align:center">Verifikasi laporan ini?</div>
@@ -943,7 +980,7 @@ function ctxFor(screen){const r=role();const isRoot=r&&ROOTS[r].includes(screen)
 function render(scrollTop){
   const prev=phone.querySelector('.content');const y=prev&&!scrollTop?prev.scrollTop:0;
   const fn=SCREENS[S.screen]||SCREENS.login;
-  phone.innerHTML=statusbar()+`<div class="screen">${fn(S.params,ctxFor(S.screen))}</div>`+sheetHTML()+(S.toast?`<div class="toast">${I('check')}${esc(S.toast)}</div>`:'');
+  phone.innerHTML=statusbar()+`<div class="screen">${fn(S.params,ctxFor(S.screen))}</div>`+sheetHTML()+(S.toast?snack(S.toast,S.toastUndo):'');
   const c=phone.querySelector('.content');if(c)c.scrollTop=y;
   document.getElementById('tbProto').innerHTML=I('phone')+'Prototype';
   document.getElementById('tbGal').innerHTML=I('grid')+'Semua Layar (untuk Figma)';
@@ -952,6 +989,8 @@ function render(scrollTop){
 
 /* ================= ACTIONS ================= */
 function notify(role,text,goTo){DB.notifs.push({id:'n'+Date.now()+Math.random().toString(36).slice(2,5),role,text,time:TODAY,read:false,go:goTo});}
+function commitLater(id,msg,run){clearTimeout(commitLater.t);S.toast=msg;S.toastUndo=1;render();
+  commitLater.t=setTimeout(async()=>{commitLater.t=null;let done;try{done=await run();}catch(e){toast('Gagal: '+e.message);return;}await refresh();render();toast(done);},5000);}
 const A={
   back,
   pickRole:k=>{S.loginRole=k;render();},
@@ -1004,11 +1043,15 @@ const A={
     if(!F.privacy)e.privacy='Konfirmasi bahwa privasi penerima manfaat sudah dilindungi.';
     F.errors=e;
     if(Object.keys(e).length){render();toast('Lengkapi data yang wajib diisi');return;}
+    S.sheet={type:'confirmSend'};render();
+  },
+  doSend:async()=>{
+    const F=S.form;S.sheet=null;
     if(S.sending)return;S.sending=true;toast('Mengirim laporan…');
     let r;
     try{r=await api('/api/reports',{editingId:F.editingId,cat:F.cat,amount:Number(F.amount),date:F.date,store:F.store,desc:F.desc,proofs:F.proofs,ocr:F.ocr,ocrItems:F.ocrItems,ocrSource:F.ocrSource,ocrConf:F.ocrConf,ocrNote:F.ocrNote,privacy:F.privacy});}
     catch(err){S.sending=false;toast('Gagal mengirim: '+err.message);return;}
-    S.sending=false;await refresh();
+    S.sending=false;await refresh();S.draft=null;saveDraft();
     const wasEdit=!!F.editingId;S.form=null;S.stack=[];S.screen='p_home';S.params={};
     go('p_report',{id:r.id});toast(wasEdit?'Laporan revisi terkirim ke Tim Verifikasi':'Laporan terkirim ke Tim Verifikasi');
   },
@@ -1016,11 +1059,16 @@ const A={
   openVerify:id=>{if((S.checks[id]||[]).length<CHECKS.length){toast('Centang semua poin pemeriksaan dulu');return;}S.sheet={type:'verify',id};render();},
   openRevise:id=>{S.sheet={type:'revise',id,note:''};render();},
   addReason:t=>{const ta=document.getElementById('revNote');const cur=ta.value.trim();S.sheet.note=(cur?cur+(/[.]$/.test(cur)?' ':'. '):'')+t+'.';render();},
-  doRevise:async id=>{const note=document.getElementById('revNote').value.trim();if(note.length<5){toast('Tulis catatan revisi terlebih dahulu');return;}
-    try{await api(`/api/reports/${id}/revise`,{note});}catch(e){toast('Gagal: '+e.message);return;}
-    await refresh();S.sheet=null;render();toast('Permintaan revisi dikirim ke penggalang dana');},
-  doVerify:async id=>{try{await api(`/api/reports/${id}/verify`,{});}catch(e){toast('Gagal: '+e.message);return;}
-    await refresh();S.sheet=null;render();toast('Laporan terverifikasi · dashboard pengguna diperbarui');},
+  doRevise:id=>{const note=document.getElementById('revNote').value.trim();if(note.length<5){toast('Tulis catatan revisi terlebih dahulu');return;}
+    S.sheet=null;commitLater(id,'Permintaan revisi dikirim dalam 5 detik',async()=>{await api(`/api/reports/${id}/revise`,{note});return 'Permintaan revisi dikirim ke penggalang dana';});},
+  doVerify:id=>{S.sheet=null;commitLater(id,'Laporan diverifikasi · kabar dikirim dalam 5 detik',async()=>{await api(`/api/reports/${id}/verify`,{});return 'Laporan terverifikasi · dashboard pengguna diperbarui';});},
+  undoDecision:()=>{clearTimeout(commitLater.t);commitLater.t=null;toast('Keputusan dibatalkan. Laporan kembali ke pemeriksaan.');},
+  openWithdraw:id=>{S.sheet={type:'withdraw',id};render();},
+  doWithdraw:async id=>{const F=newForm(id);F.editingId=null;F.key='new';S.sheet=null;
+    try{await api(`/api/reports/${id}/withdraw`,{});}catch(e){render();toast('Gagal menarik: '+e.message);return;}
+    await refresh();S.stack=[];S.screen='p_home';S.params={};go('p_form',{},{keepForm:1});S.form=F;S.ocrState=F.ocr!=null?'done':'idle';render(true);toast('Laporan ditarik dari antrean. Ubah lalu kirim lagi.');},
+  doLeave:to=>{S.draft=JSON.parse(JSON.stringify(S.form));S.draft.savedAt=nowLong();saveDraft();S.form=null;S.sheet=null;go(to||'p_home',{},{reset:1});},
+  resumeDraft:()=>{const F=S.draft;S.draft=null;saveDraft();delete F.savedAt;go('p_form',{},{keepForm:1});S.form=F;S.ocrState=F.ocr!=null?'done':'idle';render(true);},
   viewProto:()=>{document.body.classList.remove('gal');tbState();},
   viewGallery:()=>{document.body.classList.add('gal');renderGallery();tbState();window.scrollTo(0,0);}
 };
@@ -1031,7 +1079,7 @@ document.addEventListener('click',ev=>{
   if(!t)return;
   if(t.closest('.gallery'))return;
   if(t.dataset.act==='closeSheet'&&ev.target.closest('[data-stop]')&&!ev.target.closest('button[data-act="closeSheet"]'))return;
-  if(t.dataset.nav){go(t.dataset.nav,{},{reset:1});return;}
+  if(t.dataset.nav){if(S.screen==='p_form'&&S.form&&!S.form.editingId&&(S.form.proofs.length||S.form.amount!==''||S.form.desc)&&t.dataset.nav!=='p_form'){S.sheet={type:'leave',to:t.dataset.nav};render();return;}go(t.dataset.nav,{},{reset:1});return;}
   if(t.dataset.go){const p=t.dataset.p?JSON.parse(t.dataset.p):{};if(t.dataset.replace){S.params=p;if(S.screen!==t.dataset.go){go(t.dataset.go,p,{replace:1});}else render(true);}else go(t.dataset.go,p);return;}
   const fn=A[t.dataset.act];if(fn){ev.preventDefault();fn(t.dataset.arg);}
 });
