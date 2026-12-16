@@ -253,6 +253,14 @@ app.post('/api/reports/:id/verify', async (req, res) => {
   await saveDb(); res.json(r);
 });
 
+app.post('/api/reports/:id/withdraw', async (req, res) => {
+  const r = db.reports.find(x => x.id === req.params.id); if (!r) return res.status(404).json({ error: 'Laporan tidak ditemukan' });
+  if (r.status !== 'pending') return res.status(409).json({ error: 'Laporan sudah diproses Tim Verifikasi' });
+  db.reports = db.reports.filter(x => x !== r);
+  notify('verifikator', `Laporan "${r.title}" ditarik oleh penggalang dana untuk diubah.`, ['v_list', {}]);
+  await saveDb(); res.json({ ok: true, id: r.id });
+});
+
 app.post('/api/reports/:id/revise', async (req, res) => {
   const r = db.reports.find(x => x.id === req.params.id); if (!r) return res.status(404).json({ error: 'Laporan tidak ditemukan' });
   const note = String(req.body.note || '').trim(); if (note.length < 5) return res.status(400).json({ error: 'Catatan revisi terlalu pendek' });
