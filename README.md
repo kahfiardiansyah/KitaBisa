@@ -34,6 +34,11 @@ Tanpa API key aplikasi tetap jalan dalam **mode simulasi** (hasil baca struk ber
 
 Kembalikan data ke awal: menu **Akun → Reset data demo** (menghapus juga foto yang diunggah).
 
+## Pembaruan Iterasi Sprint 2 (hasil feedback)
+- **PB-11 Ringkasan sebelum kirim & tarik laporan:** tombol *Kirim Laporan* membuka ringkasan (Periksa Lagi / Kirim). Laporan berstatus *Menunggu verifikasi* bisa ditarik lewat *Tarik & Ubah Laporan*, lalu kembali ke form untuk diubah.
+- **PB-12 Draf otomatis:** kalau penggalang pindah menu saat form sudah terisi, muncul konfirmasi; isian tersimpan sebagai draf (di browser) dan muncul kartu *Draf Laporan* di Beranda.
+- **PB-13 Batalkan keputusan:** setelah Tim Verifikasi menekan Verifikasi / Kirim Revisi, ada tombol *Batalkan* selama 5 detik; keputusan baru dikirim ke server setelah itu.
+
 ## Struktur
 ```
 server.js          server Express + API + pemanggilan Gemini
